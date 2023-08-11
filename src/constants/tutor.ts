@@ -1,0 +1,1 @@
+export const DEGREE_MAP = ['本科', '硕士', '博士']
