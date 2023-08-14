@@ -5,7 +5,8 @@
   <div>
     <div style="max-height: calc(100vh - 50px - env(safe-area-inset-bottom)); overflow: scroll; ">
       <home :hidden="tabPage !== 'home'" />
-      <tutorList :hidden="tabPage !== 'tutor'" />
+      <!-- <tutorList :hidden="tabPage !== 'tutor'" /> -->
+      <profile :hidden="tabPage !== 'profile'" />
     </div>
 
     <transition name="right-to-left">
@@ -18,7 +19,7 @@
     
     <van-tabbar v-model="tabPage" fixed>
       <van-tabbar-item name="home" icon="home-o">首页</van-tabbar-item>
-      <van-tabbar-item name="tutor" icon="friends-o">Tutor</van-tabbar-item>
+      <!-- <van-tabbar-item name="demand-list" icon="friends-o">Tutor</van-tabbar-item> -->
       <!-- <van-tabbar-item icon="add">发布需求</van-tabbar-item> -->
       <van-tabbar-item name="chat" icon="chat-o">消息</van-tabbar-item>
       <van-tabbar-item name="profile" icon="manager-o">我的</van-tabbar-item>
@@ -29,14 +30,15 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import home from './views/customerViews/home/home.vue';
-import tutorList from './views/customerViews/tutorList/tutorList.vue';
+// import tutorList from './views/customerViews/tutorList/tutorList.vue';
+// import demandList from './views/customerViews/demandList/demandList.vue'
+import profile from './views/customerViews/profile/profile.vue';
 import { useRouterStore } from './stores/routerStore';
 import { storeToRefs } from 'pinia';
 import { useLoginStore } from '@/stores/loginStore';
 import login from './views/customerViews/login/login.vue';
 import { watch } from 'vue';
 import VConsole from 'vconsole';
-import { getAssetsFile } from './utils/file';
 import { onMounted } from 'vue';
 import publishDemand from '@/views/customerViews/publishDemand/publishDemand.vue';
 

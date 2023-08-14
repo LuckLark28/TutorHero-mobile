@@ -2,7 +2,7 @@ import currency from 'currency.js'
 import type { ResponseWrapper } from '@/model'
 import { showFailToast } from 'vant'
 
-export function currencyStrFormat(value: string, symbol: string = '¥ ') {
+export function currencyStrFormat(value: string | number, symbol: string = '¥ ') {
   return currency(value, { symbol }).format()
 }
 
