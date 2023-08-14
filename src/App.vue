@@ -1,28 +1,33 @@
 <template>
+  <!-- <div v-if="showStartUp">
+    <van-image width="100vw" :src="getAssetsFile('static/startup-image/2048x2732.jpg')" />
+  </div> -->
   <div>
-    <div style="max-height: calc(100vh - 50px - env(safe-area-inset-bottom)); overflow: scroll;">
+    <div style="max-height: calc(100vh - 50px - env(safe-area-inset-bottom)); overflow: scroll; ">
       <home :hidden="tabPage !== 'home'" />
       <tutorList :hidden="tabPage !== 'tutor'" />
     </div>
+
+    <transition name="right-to-left">
+      <login v-if="loginStore.loginPageVisible" />
+    </transition>
+
+    <transition name="right-to-left">
+      <publishDemand v-if="routerStore.lastPage === 'publishDemand'" />
+    </transition>
     
-    <van-tabbar v-model="tabPage" fixed v-if="showTabBar">
+    <van-tabbar v-model="tabPage" fixed>
       <van-tabbar-item name="home" icon="home-o">首页</van-tabbar-item>
       <van-tabbar-item name="tutor" icon="friends-o">Tutor</van-tabbar-item>
       <!-- <van-tabbar-item icon="add">发布需求</van-tabbar-item> -->
       <van-tabbar-item name="chat" icon="chat-o">消息</van-tabbar-item>
       <van-tabbar-item name="profile" icon="manager-o">我的</van-tabbar-item>
     </van-tabbar>
-    <van-popup
-      v-model:show="loginStore.loginPageVisible"
-      position="right"
-      :style="{ width: '100%', height: '100%' }"
-    >
-      <login />
-    </van-popup>
   </div>
 </template>
 
 <script setup lang="ts">
+import { ref } from 'vue'
 import home from './views/customerViews/home/home.vue';
 import tutorList from './views/customerViews/tutorList/tutorList.vue';
 import { useRouterStore } from './stores/routerStore';
@@ -31,12 +36,16 @@ import { useLoginStore } from '@/stores/loginStore';
 import login from './views/customerViews/login/login.vue';
 import { watch } from 'vue';
 import VConsole from 'vconsole';
+import { getAssetsFile } from './utils/file';
+import { onMounted } from 'vue';
+import publishDemand from '@/views/customerViews/publishDemand/publishDemand.vue';
+
 
 const loginStore = useLoginStore()
 
 const routerStore = useRouterStore()
 
-const { tabPage, showTabBar } = storeToRefs(routerStore)
+const { tabPage } = storeToRefs(routerStore)
 
 watch(tabPage, (newVal, oldVal) => {
   if (routerStore.loginRequired.includes(newVal) && loginStore.userInfo.id === '') {
@@ -53,6 +62,19 @@ dom.addEventListener('touchstart', function(){
     vConsole.show();
 }, false);
 document.body.appendChild(dom);
+
+const showStartUp = ref(true)
+window.onload = () => {
+  setTimeout(() => {
+    showStartUp.value = false
+  }, 3000)
+}
+
+onMounted(() => {
+  setTimeout(() => {
+    document.getElementById('start-up-image')!.style.display = 'none'
+  }, 800)
+})
 
 </script>
 

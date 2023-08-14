@@ -1,5 +1,5 @@
 <template>
-  <div style="position: relative; padding-top: 160px; height: calc(100vh - 200px - 50px); overflow: hidden;">
+  <div style="position: relative; height: calc(100vh - 50px);">
     <div class="topper-bg" @touchmove.prevent>
       <!-- <h1 class="welcome-message-name">嗨～李子</h1>
       <p class="welcome-message">让我们一起学习吧～</p> -->
@@ -15,7 +15,7 @@
       </div>
       <div v-else>
         <div style="display: flex; justify-content: right;">
-          <textButton :button-text="'我也想被守护'" @click="showShare = true" />
+          <textButton :button-text="'我也想被守护'" @click="handleLogin" />
         </div>
         已经有
         <van-rolling-text class="user-number" :start-num="0" :target-num="12345" :duration="1" />
@@ -62,7 +62,7 @@
       magnetic="x"
       v-model:offset="offset"
       @click="wecomCodeVisible = true"
-      v-if="routerStore.tabPage === 'home'"
+      v-if="routerStore.tabPage === 'home' && !routerStore.lastPage"
     />
     <van-popup v-model:show="wecomCodeVisible" :style="{ width: '80vw' }" round>
       <div style="text-align: center;">
@@ -70,6 +70,9 @@
         <van-image src="/" />
       </div>
     </van-popup>
+    <!-- <van-popup>
+      <publishDemand />
+    </van-popup> -->
   </div>
 </template>
 
@@ -96,6 +99,7 @@ const onSelectShare = (option: PickerOption) => {
   showShare.value = false;
 };
 
+// ============== 滚动的消息板块 ===========================
 import { reactive, onBeforeUnmount, onUnmounted, onMounted, nextTick } from 'vue'
 //定时器初始化
 let timer: any = ref(null)
@@ -189,25 +193,32 @@ onMounted(() => {
   })
 })
 
+// ================ end 滚动消息的板块 ========================
+
 const routerStore = useRouterStore()
 const handleNewDemand = () => {
   if (loginStore.userInfo.id) {
-    routerStore.pageHistory.push('newDemand')
+    routerStore.pageHistory.push('publishDemand')
   } else {
     loginStore.loginPageVisible = true
   }
 }
 
 const safeTop = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--sat").replace('px', ''))
-const offset = ref({x: window.innerWidth - 72, y: window.innerHeight - 80 - safeTop})
+const offset = ref({x: window.innerWidth - 72, y: window.innerHeight - 100 - safeTop})
 
 const wecomCodeVisible = ref(false)
+
+const handleLogin = () => {
+  loginStore.loginPageVisible = true
+  routerStore.pageHistory.push('login')
+}
 </script>
 
 <style scoped lang="less">
 .topper-bg {
-  position: absolute;
-  top: 0;
+  // position: absolute;
+  // top: 0;
   // background-color: var(--el-color-primary);
   background-size: cover;
   background-image: url('/src/assets/static/topper-bg.jpg');
@@ -218,6 +229,7 @@ const wecomCodeVisible = ref(false)
 
 .intro {
   position: relative;
+  margin-top: -30px;
   // padd-top: 170px;
   // top: 170px;
   width: 90vw;

@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="nav-page" @touchmove.prevent>
     <van-nav-bar
       left-arrow
       title="注册/登录"
@@ -24,6 +24,7 @@
       <van-form @submit="onSubmit">
         <van-cell-group inset>
           <van-field
+            size="large"
             v-model="email"
             name="邮箱"
             label="邮箱"
@@ -33,6 +34,7 @@
           <van-row>
             <van-col :span="16">
               <van-field
+                size="large"
                 v-model="verifyCode"
                 name="密码"
                 label="验证码"

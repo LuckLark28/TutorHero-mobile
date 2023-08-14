@@ -21,8 +21,8 @@
         <tutorCard :tutor="tutor" v-for="(tutor, index) in list" :key="index" @click="handleShowTutorDetail(tutor)" />
       </van-list>
     </van-pull-refresh>
-    <transition>
-      <tutorDetail class="tutor-detail" @back="routerStore.backToLastPage" v-if="routerStore.pageHistory.includes('tutorDetail')" />
+    <transition name="right-to-left">
+      <tutorDetail @back="routerStore.backToLastPage" v-if="routerStore.pageHistory.includes('tutorDetail')" />
     </transition>
   </div>
 </template>
@@ -170,29 +170,5 @@ const naviBackgroundColor = '#409eff'
     background-color: #fff;
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
   }
-}
-
-.tutor-detail {
-  position: absolute;
-  top: 0;
-  width: 100%;
-  height: 100%;
-  overflow: auto;
-  z-index: 1000;
-}
-
-.v-enter-from,
-.v-leave-to {
-  right: -100%;
-}
-
-.v-enter-to,
-.v-leave-from {
-  right: 0;
-}
-
-.v-enter-active,
-.v-leave-active {
-  transition: all 0.5s;
 }
 </style>

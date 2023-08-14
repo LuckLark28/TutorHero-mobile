@@ -20,60 +20,109 @@
     <link rel="apple-touch-icon-precomposed" href="src/assets/static/title-icon.jpg">
 
     <!-- 启动图 -->
-    <!-- iPhone 678 startup image @2x-->
-    <link href="src/assets/static/title-icon.jpg" media="(device-width: 375px) and (device-height: 667px)  and (-webkit-device-pixel-ratio: 2)" rel="apple-touch-startup-image">
-    <!-- iPhone 678p startup image @3x-->
-    <link href="src/assets/static/title-icon.jpg" media="(device-width: 414px) and (device-height: 736px)  and (-webkit-device-pixel-ratio: 3)" rel="apple-touch-startup-image">
-    <!-- iPhone X Xs startup image @3x-->
-    <link href="src/assets/static/title-icon.jpg" media="(device-width: 375px) and (device-height: 812px)  and (-webkit-device-pixel-ratio: 3)" rel="apple-touch-startup-image">
-    <!-- iPhone XR startup image @2X -->
-    <link href="src/assets/static/title-icon.jpg" media="(device-width: 414px) and (device-height: 896px)  and (-webkit-device-pixel-ratio: 2)" rel="apple-touch-startup-image">
-    <!-- iPhone XR Max startup image @3x-->
-    <link href="src/assets/static/title-icon.jpg" media="(device-width: 414px) and (device-height: 896px)  and (-webkit-device-pixel-ratio: 3)" rel="apple-touch-startup-image">
-
-    <!-- iPhone -->
-    <link href="src/assets/static/illustration.png"
-    media="(device-width: 320px) and (device-height: 480px)
-      and (-webkit-device-pixel-ratio: 1)"
-    rel="apple-touch-startup-image">
-    <!-- iPhone (Retina) -->
-    <link href="src/assets/static/illustration.png"
-    media="(device-width: 320px) and (device-height: 480px)
-      and (-webkit-device-pixel-ratio: 2)"
-    rel="apple-touch-startup-image">
-    <!-- iPhone 5 -->
-    <link href="src/assets/static/illustration.png"
-    media="(device-width: 320px) and (device-height: 568px)
-      and (-webkit-device-pixel-ratio: 2)"
-    rel="apple-touch-startup-image">
-    <!-- iPad (portrait) -->
-    <link href="src/assets/static/illustration.png"
-    media="(device-width: 768px) and (device-height: 1024px)
-      and (orientation: portrait)
-      and (-webkit-device-pixel-ratio: 1)"
-    rel="apple-touch-startup-image">
-    <!-- iPad (landscape) -->
-    <link href="src/assets/static/illustration.png"
-    media="(device-width: 768px) and (device-height: 1024px)
-      and (orientation: landscape)
-      and (-webkit-device-pixel-ratio: 1)"
-    rel="apple-touch-startup-image">
-    <!-- iPad (Retina, portrait) -->
-    <link href="src/assets/static/illustration.png"
-    media="(device-width: 768px) and (device-height: 1024px)
-      and (orientation: portrait)
-      and (-webkit-device-pixel-ratio: 2)"
-    rel="apple-touch-startup-image">
-    <!-- iPad (Retina, landscape) -->
-    <link href="src/assets/static/illustration.png"
-    media="(device-width: 768px) and (device-height: 1024px)
-      and (orientation: landscape)
-      and (-webkit-device-pixel-ratio: 2)"
-    rel="apple-touch-startup-image">
+    <!-- <link rel="manifest" href="/manifest.json"/> -->
 
     <title>TutorHero</title>
+    <style>
+      @media only screen and (device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) {
+        #start-up-image {
+          background-image: url(src/assets/static/startup-image/2048x2732.jpg);
+          background-size: cover;
+        }
+      }
+      @media only screen and (device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) {
+        #start-up-image {
+          background-image: url(src/assets/static/startup-image/1668x2388.jpg);
+          background-size: cover;
+        }
+      }
+      @media only screen and (device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) {
+        #start-up-image {
+          background-image: url(src/assets/static/startup-image/1536x2048.jpg);
+          background-size: cover;
+        }
+      }
+      @media only screen and (device-width: 834px) and (device-height: 1112px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) {
+        #start-up-image {
+          background-image: url(src/assets/static/startup-image/1668x2224.jpg);
+          background-size: cover;
+        }
+      }
+      @media only screen and (device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) {
+        #start-up-image {
+          background-image: url(src/assets/static/startup-image/1620x2160.jpg);
+          background-size: cover;
+        }
+      }
+      @media only screen and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) {
+        #start-up-image {
+          background-image: url(src/assets/static/startup-image/1290x2796.jpg);
+          background-size: cover;
+        }
+      }
+      @media only screen and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) {
+        #start-up-image {
+          background-image: url(src/assets/static/startup-image/1179x2556.jpg);
+          background-size: cover;
+        }
+      }
+      @media only screen and (device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) {
+        #start-up-image {
+          background-image: url(src/assets/static/startup-image/1248x2778.jpg);
+          background-size: cover;
+        }
+      }
+      @media only screen and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) {
+        #start-up-image {
+          background-image: url(src/assets/static/startup-image/1170x2532.jpg);
+          background-size: cover;
+        }
+      }
+      @media only screen and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) {
+        #start-up-image {
+          background-image: url(src/assets/static/startup-image/1125x2436.jpg);
+          background-size: cover;
+        }
+      }
+      @media only screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) {
+        #start-up-image {
+          background-image: url(src/assets/static/startup-image/1242x2688.jpg);
+          background-size: cover;
+        }
+      }
+      @media only screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) {
+        #start-up-image {
+          background-image: url(src/assets/static/startup-image/828x1792.jpg);
+          background-size: cover;
+        }
+      }
+      @media only screen and (device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) {
+        #start-up-image {
+          background-image: url(src/assets/static/startup-image/1242x2208.jpg);
+          background-size: cover;
+        }
+      }
+      @media only screen and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) {
+        #start-up-image {
+          background-image: url(src/assets/static/startup-image/750x1334.jpg);
+          background-size: cover;
+        }
+      }
+      @media only screen and (device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) {
+        #start-up-image {
+          background-image: url(src/assets/static/startup-image/640x1136.jpg);
+          background-size: cover;
+        }
+      }
+      #start-up-image {
+        position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: hidden; background-color: #303133;
+        z-index: 99999;
+        height: calc(100% + env(safe-area-inset-bottom) + 20px);
+      }
+    </style>
   </head>
   <body>
+    <div id="start-up-image"></div>
     <div id="app"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>

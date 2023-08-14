@@ -1,5 +1,5 @@
 <template>
-  <div id="wrapper">
+  <div id="wrapper" class="nav-page">
     <van-nav-bar
       left-text="返回"
       left-arrow
@@ -104,12 +104,10 @@
       title="这个 tutor 不错，立即分享给好友"
       :options="options"
     />
-    <van-popup v-model:show="casePopUpVisible" round>
+    <van-popup v-model:show="casePopUpVisible" round v-if="casePopUpVisible">
       <div style="padding: 2vw; max-height: 60vh; overflow: scroll;" v-if="selectedCase">
-        <h3>{{ selectedCase.description }}</h3>
+        <h3 style="font-weight: 500;">{{ selectedCase.description }}</h3>
         <van-image v-for="image in selectedCase.files" :key="image" :src="image" width="100%" @click="showImagePreview(selectedCase.files)" />
-        <!-- <div style="display: flex; justify-content: space-around;">
-        </div> -->
       </div>
     </van-popup>
   </div>
@@ -224,9 +222,6 @@ onMounted(() => {
 </script>
 
 <style scoped lang="less">
-#wrapper {
-  background-color: white;
-}
 .tutor-info {
   padding-top: calc(env(safe-area-inset-top) + 45px);
   margin: 20px 20px 10px;
@@ -273,17 +268,5 @@ onMounted(() => {
   .case-card {
     position: absolute;
   }
-}
-
-:deep(.van-icon-arrow-left) {
-  font-size: 16px;
-}
-
-:deep(.van-nav-bar__text) {
-  font-size: 16px;
-}
-
-:deep(.van-nav-bar--fixed) {
-  left: auto;
 }
 </style>

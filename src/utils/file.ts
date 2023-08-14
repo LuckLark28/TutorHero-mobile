@@ -1,3 +1,10 @@
+import { ossGetToken } from "@/api/qiniu"
+import type { UploaderFileListItem } from "vant/lib/uploader/types"
+import type { Numeric } from "vant/lib/utils"
+import { responseUnwrapper } from "./common"
+import * as qiniu from 'qiniu-js'
+import type { Observable } from "qiniu-js/esm/utils"
+
 export function getFileType(fileName: string): string {
   if (fileName.endsWith('.pdf')) return 'pdf'
   else if (fileName.endsWith('.zip') || fileName.endsWith('.rar')) return 'zip/rar'
