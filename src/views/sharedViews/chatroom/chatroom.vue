@@ -1,5 +1,5 @@
 <template>
-  <div class="nav-page">
+  <div class="nav-page" ref="navPage">
     <van-nav-bar
       left-text="返回"
       left-arrow
@@ -8,7 +8,7 @@
       fixed
     >
       <template #title>
-        <div class="justify-center">
+        <div class="justify-center" ref="navBarRef">
           <div style="width: 25px; width: 25px; margin-top: 8px; margin-right: 5px;">
             <van-image style="border: 1px solid white" width="25px" height="25px" :src="currentUser.avatar" radius="20" />
           </div>
@@ -48,9 +48,8 @@
         </div>
       </li>
     </ul>
-    <!-- </div> -->
-    <van-sticky :offset-bottom="0" position="bottom">
-      <van-field enterkeyhint="发送" v-model="inputChat" placeholder="请输入用户名" />
+    <van-sticky fixed :offset-bottom="inputSticky" position="bottom">
+      <van-field size="large" ref="inputRef" @keydown.enter="sendMessage" @focus="handleInputFocus" @blur="handleInputBlur" enterkeyhint="send" v-model="inputValue" placeholder="输入消息" />
     </van-sticky>
   </div>
 </template>
@@ -69,9 +68,10 @@ import { nextTick } from 'vue';
 import { CustomOfferStatus } from '@/constants/order'
 import { useRouterStore } from '@/stores/routerStore';
 import normalMessage from './components/normalMessage.vue';
-import { onMounted } from 'vue';
-import { onUnmounted } from 'vue';
+import { onMounted, onUnmounted } from 'vue';
 import type { IExpansionListenerData } from '@rongcloud/engine';
+import { ChatMessageType } from '@/config/im';
+import { useClickAway, useRect } from '@vant/use';
 
 const imStore = useIMStore()
 const { currentUser } = storeToRefs(imStore)
@@ -86,7 +86,77 @@ const messages = ref<IAReceivedMessage[]>([])
 const hasMore = ref(false)
 const chatThreadRef = ref()
 
-const inputChat = ref('')
+const inputValue = ref('')
+const inputRef = ref()
+const navBarRef = ref()
+const navPage = ref()
+useClickAway(inputRef, () => {
+  inputRef.value.blur()
+});
+
+const inputSticky = ref(0)
+const handleInputFocus = () => {
+  console.log(navPage.value);
+  if (navigator.userAgent.includes('iPhone')) {
+    setTimeout(() => {
+      if (navPage.value && useRect(navBarRef).bottom > 0) {
+        inputSticky.value = 330
+        navPage.value.style!.bottom = '330px'
+        nextTick(() => {
+          chatThreadRef.value.scrollTop = chatThreadRef.value.scrollHeight
+        })
+      }
+    }, 200)
+  }
+}
+const handleInputBlur = () => {
+  console.log('blur');
+  if (navigator.userAgent.includes('iPhone')) {
+    inputSticky.value = 0
+    navPage.value.style!.bottom = '0'
+  }
+}
+
+const sendMessage = () => {
+  if (inputValue.value.trim().length == 0) {
+    return
+  }
+  const message = new ChatMessageType({
+    text: inputValue.value,
+    attachments: []
+  })
+  RongIMLib.sendMessage(
+    {
+      conversationType: RongIMLib.ConversationType.PRIVATE,
+      targetId: imStore.currentUser.id
+    },
+    message,
+    {
+      canIncludeExpansion: true,
+      expansion: {
+        readStatus: '0'
+      }
+    }
+  ).then((message) => {
+    imStore.conversationList.find(
+      (conversation) => conversation.targetId == imStore.currentUser.id
+    )!.latestMessage = message.data!
+    imStore.conversationList = imStore.conversationList.sort(
+      (a, b) => (b.latestMessage?.sentTime || 0) - (a.latestMessage?.sentTime || 0)
+    )
+    _resetInputValue()
+
+    // 在 messageList 渲染数据
+    messages.value.push(message.data!)
+    nextTick(() => {
+      chatThreadRef.value.scrollTo({ top: chatThreadRef.value.scrollHeight, behavior: 'smooth' })
+    })
+  })
+}
+
+const _resetInputValue = () => {
+  inputValue.value = ''
+}
 
 const getCurrentConversation = () => {
   return {

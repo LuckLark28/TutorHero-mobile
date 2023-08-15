@@ -42,18 +42,6 @@ export const useIMStore = defineStore({
     // },
     setConversationList(conversationList: IAReceivedConversation[]) {
       this.conversationList = conversationList
-      conversationList.forEach(e => {
-        this.conversationList.push(e)
-      })
-      conversationList.forEach(e => {
-        this.conversationList.push(e)
-      })
-      conversationList.forEach(e => {
-        this.conversationList.push(e)
-      })
-      conversationList.forEach(e => {
-        this.conversationList.push(e)
-      })
     },
     setUserIdUserMap(map: Map<string, UserBaseInfo>) {
       map.forEach((value, key) => {

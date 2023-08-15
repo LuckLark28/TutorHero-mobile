@@ -41,7 +41,7 @@
           <div class="conversation-content">
             <div style="width: calc(100% - 40px)">
               <span v-if="conversation.latestMessage?.messageType === 't:ChatMessage'">{{
-                stringEllipsis(conversation.latestMessage?.content.text + conversation.latestMessage?.content.text, 15)
+                stringEllipsis(conversation.latestMessage?.content.text, 15)
               }}</span>
               <span v-else-if="conversation.latestMessage?.messageType === 't:Quote'"
                 >[定制化报价单]</span
