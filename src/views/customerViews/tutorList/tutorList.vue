@@ -1,6 +1,6 @@
 <template>
   <div>
-    <van-sticky @touchmove.prevent>
+    <van-sticky>
       <div class="sticky-section">
         <form action="/">
           <van-search style="height: 40px;" :background="naviBackgroundColor" v-model="searchQuery" shape="round" placeholder="请输入搜索关键词" />

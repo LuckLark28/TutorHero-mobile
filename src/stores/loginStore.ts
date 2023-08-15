@@ -4,8 +4,9 @@ import type { AuthDTO } from '@/api/user/dto'
 import { responseUnwrapper } from '@/utils/common'
 import { login } from '@/api/user/auth'
 import { showSuccessToast } from 'vant'
-import { userGetSelfUserBasicInfo, imGetIMToken, userGetSelfEmail } from '@/api'
+import { userGetSelfUserBasicInfo, imGetIMToken, userGetSelfEmail, imUpdateLastLogin } from '@/api'
 import { getAssetsFile } from '@/utils/file'
+import * as RongIMLib from '@rongcloud/imlib-next'
 
 export const useLoginStore = defineStore('login', {
   state: () => ({
@@ -50,12 +51,21 @@ export const useLoginStore = defineStore('login', {
           if (IMToken) {
             localStorage.setItem('IMToken', IMToken as string)
             this.IMToken = IMToken as string
+            RongIMLib.connect(this.IMToken).then((res) => {
+              if (res.code === RongIMLib.ErrorCode.SUCCESS) {
+                if (
+                  Date.now() - parseInt(localStorage.getItem('lastLoginUpdated') || '0') >
+                  5 * 60 * 1000
+                ) {
+                  imUpdateLastLogin()
+                  localStorage.setItem('lastLoginUpdated', Date.now().toString())
+                }
+                console.log('链接成功, 链接用户 id 为: ', res.data?.userId)
+              } else {
+                console.warn('链接失败, code:', res.code)
+              }
+            })
           }
-          // const notificationSetting = responseUnwrapper(await userGetNotificationSetting())
-          // if (notificationSetting) {
-          //   localStorage.setItem('notificationSetting', JSON.stringify(notificationSetting))
-          //   this.notificationSetting = notificationSetting
-          // }
           const email = responseUnwrapper(await userGetSelfEmail())
           if (email && email !== '') {
             localStorage.setItem('email', email)
@@ -77,20 +87,20 @@ export const useLoginStore = defineStore('login', {
         if (IMToken) {
           this.IMToken = IMToken
           // 连接 融云 服务器
-          // RongIMLib.connect(this.IMToken).then((res) => {
-          //   if (res.code === RongIMLib.ErrorCode.SUCCESS) {
-          //     if (
-          //       Date.now() - parseInt(localStorage.getItem('lastLoginUpdated') || '0') >
-          //       5 * 60 * 1000
-          //     ) {
-          //       imUpdateLastLogin()
-          //       localStorage.setItem('lastLoginUpdated', Date.now().toString())
-          //     }
-          //     console.log('链接成功, 链接用户 id 为: ', res.data?.userId)
-          //   } else {
-          //     console.warn('链接失败, code:', res.code)
-          //   }
-          // })
+          RongIMLib.connect(this.IMToken).then((res) => {
+            if (res.code === RongIMLib.ErrorCode.SUCCESS) {
+              if (
+                Date.now() - parseInt(localStorage.getItem('lastLoginUpdated') || '0') >
+                5 * 60 * 1000
+              ) {
+                imUpdateLastLogin()
+                localStorage.setItem('lastLoginUpdated', Date.now().toString())
+              }
+              console.log('链接成功, 链接用户 id 为: ', res.data?.userId)
+            } else {
+              console.warn('链接失败, code:', res.code)
+            }
+          })
         }
       }
     },

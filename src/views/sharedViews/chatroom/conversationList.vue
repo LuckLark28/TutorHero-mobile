@@ -1,0 +1,173 @@
+<template>
+  <div class="wrapper">
+    <van-nav-bar
+      @click-left="routerStore.backToLastPage"
+      class="nav-bar"
+      fixed
+      title="消息"
+    />
+    <div class="top-section">
+      <div class="section-card">
+        <van-icon name="balance-list-o" size="30" color="#409eff" />
+        <div class="section-title">新的报价</div>
+      </div>
+      <div class="section-card">
+        <van-icon name="gift-o" size="30" color="#409eff" />
+        <div class="section-title">新的交付</div>
+      </div>
+      <!-- <div class="section-card">
+        <van-icon name="orders-o" size="30" color="#409eff" />
+        <div class="section-title">锁粉成交</div>
+      </div> -->
+    </div>
+    <div class="conversation-list">
+      <div :id="'conversation-' + index" class="converation-cell" v-for="(conversation, index) in conversationList" :key="index" @click="handleClickConversation(index, conversation)">
+        <div style="width: 50px">
+          <van-badge is-dot :type="userIdIsOnlineMap.get(conversation.targetId) ? 'primary' : 'info'">
+            <div style="border-radius: 8px; overflow: hidden; width: 42px; height: 42px;">
+              <van-image fit="contain" :size="32" :src="userIdUserMap.get(conversation.targetId)?.avatar" />
+            </div>
+          </van-badge>
+        </div>
+        <div style="margin-left: 0.5rem; width: 100%">
+          <div class="conversation-title">
+            <div class="conversation-name">
+              {{ stringEllipsis(userIdUserMap.get(conversation.targetId)?.nickname!, 12) }}
+            </div>
+            <div v-if="chatTimeLoad" class="conversation-time">
+              {{ tsToFamiliarStr(conversation.latestMessage?.sentTime!) }}
+            </div>
+          </div>
+          <div class="conversation-content">
+            <div style="width: calc(100% - 40px)">
+              <span v-if="conversation.latestMessage?.messageType === 't:ChatMessage'">{{
+                stringEllipsis(conversation.latestMessage?.content.text + conversation.latestMessage?.content.text, 15)
+              }}</span>
+              <span v-else-if="conversation.latestMessage?.messageType === 't:Quote'"
+                >[定制化报价单]</span
+              >
+            </div>
+            <div style="width: 20px">
+              <van-badge
+                style="margin-top: 10px"
+                :value="conversation.unreadMentionedCount"
+                :hidden="conversation.unreadMentionedCount === 0"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <transition name="right-to-left">
+      <chatroom v-if="routerStore.lastPage === 'chatroom'" />
+    </transition>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref } from 'vue';
+import { useRouterStore } from '@/stores/routerStore';
+import { useIMStore } from '@/stores/imStore'
+import { storeToRefs } from 'pinia';
+import { responseUnwrapper, stringEllipsis } from '@/utils/common';
+import { tsToFamiliarStr } from '@/utils/timeUtils';
+import chatroom from './chatroom.vue';
+import { userGetUserBasicInfo } from '@/api';
+import type { IAReceivedConversation } from '@rongcloud/imlib-next';
+
+
+const routerStore = useRouterStore()
+const imStore = useIMStore()
+
+const { conversationList, userIdUserMap, userIdIsOnlineMap } = storeToRefs(imStore)
+
+const handleClickConversation = (index: number, conversation: IAReceivedConversation) => {
+
+  const elements = document.getElementsByClassName('converation-cell')
+  for (let i = 0; i < elements.length; i++) {
+    const element = elements[i] as HTMLElement;
+    if (i !== index) {
+      element.style.backgroundColor = 'initial'
+    } else {
+      element.style.backgroundColor = 'lightgray'
+    }
+  }
+
+  userGetUserBasicInfo(conversation.targetId).then((res) => {
+    const data = responseUnwrapper(res)
+    if (data) {
+      // currentSelectedUserId.value = conversation.targetId
+      imStore.setCurrentUser(data)
+      // emits('changeConversation')
+    }
+  })
+
+  setTimeout(() => {
+    routerStore.pageHistory.push('chatroom');
+    (elements[index] as HTMLElement).style.backgroundColor = 'initial'
+  }, 500)
+  
+}
+
+// 60 秒重新渲染发送时间
+const chatTimeLoad = ref(true)
+setInterval(() => {
+  chatTimeLoad.value = false
+  chatTimeLoad.value = true
+}, 60000)
+
+</script>
+
+<style scoped lang="less">
+.wrapper {
+  height: calc(100vh - 50px - env(safe-area-inset-bottom));
+  width: 100vw;
+  overflow: hidden;
+  z-index: 10;
+  background-color: var(--global-background-color);
+}
+.top-section {
+  padding-top: calc(env(safe-area-inset-top) + 50px);
+  display: flex;
+  justify-content: space-around;
+  border-bottom: 1px solid var(--el-color-info-light-7);
+  .section-card {
+    text-align: center;
+    padding: 10px;
+    .section-title {
+      font-size: 16px;
+      margin-top: 5px;
+    }
+  }
+}
+.conversation-list {
+  height: calc(100% - 157.5px - env(safe-area-inset-bottom));
+  overflow: scroll;
+  .converation-cell {
+    // -webkit-tap-highlight-color: rgba(0,0,0,0);
+    padding: 14px;
+    // border-bottom: 1px solid #ccc;
+    display: flex;
+  }
+  .conversation-title {
+    display: flex;
+    justify-content: space-between;
+    .conversation-name {
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 16px;
+    }
+    .conversation-time {
+      font-size: 14px;
+      color: gray;
+      line-height: 18px;
+    }
+  }
+  .conversation-content {
+    margin-top: 5px;
+    display: flex;
+    font-size: 16px;
+    color: gray;
+  }
+}
+</style>

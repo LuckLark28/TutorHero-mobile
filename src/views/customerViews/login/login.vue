@@ -1,5 +1,5 @@
 <template>
-  <div class="nav-page" @touchmove.prevent>
+  <div class="nav-page">
     <van-nav-bar
       left-arrow
       title="注册/登录"

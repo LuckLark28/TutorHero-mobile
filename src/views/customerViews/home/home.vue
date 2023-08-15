@@ -1,9 +1,6 @@
 <template>
-  <div style="position: relative; height: calc(100vh - 50px);">
-    <div class="topper-bg" @touchmove.prevent>
-      <!-- <h1 class="welcome-message-name">嗨～李子</h1>
-      <p class="welcome-message">让我们一起学习吧～</p> -->
-    </div>
+  <div style="position: relative;">
+    <div class="topper-bg" />
     <div class="intro">
       <div v-if="loginStore.userInfo.id">
         <div style="display: flex; justify-content: right;">
@@ -70,9 +67,6 @@
         <van-image src="/" />
       </div>
     </van-popup>
-    <!-- <van-popup>
-      <publishDemand />
-    </van-popup> -->
   </div>
 </template>
 
@@ -127,7 +121,7 @@ for (let index = 0; index < 100; index++) {
     })
   } else if (index % 3 === 2) {
     listData.push({
-      name: 'xxx 刚支付了一笔订单，成绩有保障啦～',
+      name: 'xxx 已经匹配到 tutor，成绩有保障啦～',
       backgroundColor: '#fde2e2',
       color: '#f56c6c'
     })

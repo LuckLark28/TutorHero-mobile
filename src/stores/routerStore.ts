@@ -6,7 +6,7 @@ export const useRouterStore = defineStore('router', {
     tabPage: 'home',
     pageHistory: <string[]>[],
     loginRequired: [
-      'chat',
+      'conversationList',
       'profile',
       'postDemand',
     ]

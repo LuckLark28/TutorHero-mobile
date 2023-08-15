@@ -4,16 +4,18 @@ import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 
 import App from './App.vue'
-// import router from './router'
 
 import 'vant/lib/index.css';
 
 import { useRouterStore } from './stores/routerStore'
 import { useLoginStore } from './stores/loginStore';
 
+// import VueTouch from 'vue-touch'
+
 const app = createApp(App)
 
 app.use(createPinia())
+// app.use(VueTouch)
 // app.use(router)
 
 app.mount('#app')
@@ -38,3 +40,5 @@ if (!userInfo.id) {
   // 清除 token
   loginStore.reloadUserInfo()
 }
+
+import '@/config/im'

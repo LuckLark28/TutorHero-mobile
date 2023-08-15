@@ -20,6 +20,7 @@ declare module 'vue' {
     TextButton: typeof import('./src/components/textButton.vue')['default']
     TheWelcome: typeof import('./src/components/TheWelcome.vue')['default']
     VanActionSheet: typeof import('vant/es')['ActionSheet']
+    VanBadge: typeof import('vant/es')['Badge']
     VanButton: typeof import('vant/es')['Button']
     VanCell: typeof import('vant/es')['Cell']
     VanCellGroup: typeof import('vant/es')['CellGroup']

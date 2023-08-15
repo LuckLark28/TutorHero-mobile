@@ -1,5 +1,5 @@
 <template>
-  <div class="nav-page">
+  <div class="nav-page" style="overflow: scroll;">
     <van-nav-bar
       left-text="返回"
       left-arrow
@@ -9,7 +9,7 @@
       fixed
     />
     <div class="nav-page__content">
-      <van-form style="margin-top: 20px;" scroll-to-error show-error @submit="publishDemandStore.publishDemand">
+      <van-form scroll-to-error show-error @submit="publishDemandStore.publishDemand">
         <van-cell-group inset title="需求信息">
           <van-field 
             size="large"
