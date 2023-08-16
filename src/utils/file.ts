@@ -32,23 +32,23 @@ export function mapFileTypeToDefaultIcon(mimeType: string): string {
   switch (mimeType) {
     case 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':
     case 'application/vnd.ms-excel':
-      return getAssetsFile('globalStatic/fileType/xlsx.svg')
+      return getAssetsFile('static/fileType/xlsx.svg')
     case 'application/pdf':
-      return getAssetsFile('globalStatic/fileType/pdf.svg')
+      return getAssetsFile('static/fileType/pdf.svg')
     case 'application/zip':
     case 'application/x-zip-compressed':
     case 'application/rar':
-      return getAssetsFile('globalStatic/fileType/zip.svg')
+      return getAssetsFile('static/fileType/zip.svg')
     case 'application/msword':
     case 'application/vnd.openxmlformats-officedocument.wordprocessingml.document':
-      return getAssetsFile('globalStatic/fileType/word.svg')
+      return getAssetsFile('static/fileType/word.svg')
     case 'video/mp4':
-      return getAssetsFile('globalStatic/fileType/mp4.svg')
+      return getAssetsFile('static/fileType/mp4.svg')
     case 'application/vnd.ms-powerpoint':
     case 'application/vnd.openxmlformats-officedocument.presentationml.presentation':
-      return getAssetsFile('globalStatic/fileType/ppt.svg')
+      return getAssetsFile('static/fileType/ppt.svg')
   }
-  return getAssetsFile('globalStatic/fileType/unknown.svg')
+  return getAssetsFile('static/fileType/unknown.svg')
 }
 
 export function mapFileNameToMimeType(fileName: string): string {

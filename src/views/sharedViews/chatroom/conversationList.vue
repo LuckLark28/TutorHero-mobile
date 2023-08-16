@@ -40,9 +40,13 @@
           </div>
           <div class="conversation-content">
             <div style="width: calc(100% - 40px)">
-              <span v-if="conversation.latestMessage?.messageType === 't:ChatMessage'">{{
-                conversation.latestMessage?.content.text.length > 0 ? stringEllipsis(conversation.latestMessage?.content.text, 15) : '[图片]'
-              }}</span>
+              <template v-if="conversation.latestMessage?.messageType === 't:ChatMessage'">
+                <span v-if="conversation.latestMessage?.content.text.length > 0">{{
+                  stringEllipsis(conversation.latestMessage?.content.text, 15)
+                }}</span>
+                <span v-else-if="conversation.latestMessage?.content.attachments[0].type.includes('image')">[图片]</span>
+                <span v-else>[文件]</span>
+              </template>
               <span v-else-if="conversation.latestMessage?.messageType === 't:Quote'"
                 >[定制化报价单]</span
               >
