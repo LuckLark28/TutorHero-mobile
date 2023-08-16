@@ -83,14 +83,14 @@ export function orderCloseOrder(orderId: string): Promise<ResponseWrapper<boolea
   })
 }
 
-export function orderGetOrderCount(
-  isTutor: boolean
-): Promise<ResponseWrapper<{ [key: number]: string }>> {
-  return httpRequest.get({
-    url: `/order/order-count`,
-    params: { isTutor }
-  })
-}
+// export function orderGetOrderCount(
+//   isTutor: boolean
+// ): Promise<ResponseWrapper<{ [key: number]: string }>> {
+//   return httpRequest.get({
+//     url: `/order/order-count`,
+//     params: { isTutor }
+//   })
+// }
 
 export function orderGetOrderWithAsTutor(customerId: string): Promise<ResponseWrapper<Order[]>> {
   return httpRequest.get({
@@ -131,5 +131,11 @@ export function orderCancelOrder(orderId: string): Promise<ResponseWrapper<strin
     params: {
       orderId
     }
+  })
+}
+
+export function demandGetDemandCount(): Promise<ResponseWrapper<string[]>> {
+  return httpRequest.get({
+    url: `/order/demand/count`
   })
 }

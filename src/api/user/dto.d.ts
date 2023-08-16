@@ -1,4 +1,5 @@
 import type { SystemTypeEnum } from '@/model'
+import type { PaymentTypeEnum } from '@/constants/wallet'
 
 export interface AuthDTO {
   email?: string
@@ -29,4 +30,10 @@ export interface TutorDTO {
 export interface UserActionDTO {
   userId?: string
   path: string
+}
+
+export interface PaymentQueryDTO {
+  timeCreatedFrom?: number
+  timeCreatedTo?: number
+  paymentType?: PaymentTypeEnum
 }

@@ -3,16 +3,16 @@
     <div class="basic-info">
       <van-row>
         <van-col :span="6">
-          <van-image :src="userInfo.avatar" radius="20" width="80" height="80" />
+          <van-image fit="cover" :src="userInfo.avatar" radius="20" width="80" height="80" />
         </van-col>
         <van-col :span="18">
           <h2 class="nickname">{{ userInfo.nickname }}</h2>
           <p class="ip-info">IP 属地：中国</p>
           <div style="display: flex; justify-content: right;">
-            <van-button type="default" round style="height: 30px; margin-right: 10px; padding: 0 10px;">编辑资料</van-button>
-            <van-button round style="height: 30px; width: 30px;">
+            <van-button type="default" round style="height: 30px; margin-right: 10px; padding: 0 10px;" @click="handleEditProfile">编辑资料</van-button>
+            <!-- <van-button round style="height: 30px; width: 30px;">
               <van-icon name="setting-o" />
-            </van-button>
+            </van-button> -->
           </div>
           <!-- <p class="education">
             你已连续签到 1 天
@@ -41,44 +41,29 @@
     </div>
     <div class="account-action">
       <div>
-        ¥<span style="font-size: 20px;">{{ balance.split('.')[0] }}</span>.<span>{{ balance.split('.')[1] }}</span>
+        ¥<span style="font-size: 20px;">{{ walletStore.balanceStr.split('.')[0] }}</span>.<span>{{ walletStore.balanceStr.split('.')[1] }}</span>
         <p>钱包余额</p>
       </div>
       <div>
-        <span style="font-size: 20px;">{{ coupon.length }}</span><span>张</span>
+        <span style="font-size: 20px;">{{ walletStore.couponList.length }}</span><span> 张</span>
         <p>优惠券</p>
       </div>
       <div>
-        <span style="font-size: 20px;">{{ attendanceCount }}</span>天
-        <p>累计签到</p>
-      </div>
-      <div>
-        ¥<span style="font-size: 20px;">{{ promoteAmount.split('.')[0] }}</span>.<span>{{ promoteAmount.split('.')[1] }}</span>
-        <p>累计推广收益</p>
+        ¥<span style="font-size: 20px;">{{ walletStore.promoteAmountStr.split('.')[0] }}</span>.<span>{{ walletStore.promoteAmountStr.split('.')[1] }}</span>
+        <p>推广收益</p>
       </div>
     </div>
     <div class="order-section">
-      <h3 class="order-section__title">我的需求</h3>
+      <div style="display: flex; justify-content: space-between;">
+        <h3 class="order-section__title">我的需求</h3>
+        <div style="font-size: 14px; margin-right: 20px;">查看全部</div>
+      </div>
       <div class="order-section__content">
-        <div>
-          <van-icon name="paid" size="30" />
-          <p>竞价中</p>
-        </div>
-        <div>
-          <van-icon name="send-gift-o" size="30" />
-          <p>待交付</p>
-        </div>
-        <div>
-          <van-icon name="passed" size="30" />
-          <p>待签收</p>
-        </div>
-        <div>
-          <van-icon name="comment-o" size="30" />
-          <p>待评价</p>
-        </div>
-        <div>
-          <van-icon name="refund-o" size="30" />
-          <p>退款/售后</p>
+        <div v-for="(item, index) in orderSectionItems" :key="index">
+          <van-badge :content="demandManageStore.demandCount[index]" :show-zero="false">
+            <van-icon :name="item.icon" size="30" />
+          </van-badge>
+          <p>{{ item.label }}</p>
         </div>
       </div>
     </div>
@@ -96,6 +81,30 @@
         <van-grid-item icon="photo-o" text="校招/实习" />
       </van-grid>
     </div>
+    <van-popup v-model:show="showProfileEditPopup" round :style="{ padding: '32px' }">
+      <van-form>
+        <van-cell-group inset>
+          <van-field name="uploader" label="头像" :rules="[{ required: true, message: '请完善头像' }]">
+            <template #input>
+              <van-uploader :max-count="1" v-model="profileForm.avatar" />
+            </template>
+          </van-field>
+          <van-field
+            v-model="profileForm.nickname"
+            name="nickname"
+            label="昵称"
+            placeholder="e.g. 爱学习的小明"
+            :rules="[{ required: true, message: '请填写昵称' }]"
+          />
+        </van-cell-group>
+        <div style="margin: 16px;">
+          <van-button round block type="primary" native-type="submit" @click="handleSubmitProfile">
+            提交
+          </van-button>
+          <p style="text-align: center; font-size: 12px; color: var(--el-text-color-secondary);">点击空白区域取消</p>
+        </div>
+      </van-form>
+    </van-popup>
 
   </div>
 </template>
@@ -104,15 +113,67 @@
 import { ref } from 'vue';
 import { useLoginStore } from '@/stores/loginStore';
 import { storeToRefs } from 'pinia';
-import { currencyStrFormat } from '@/utils/common';
+import { showSuccessToast, type UploaderFileListItem } from 'vant';
+import { useWalletStore } from '@/stores/walletStore'
+import { userUpdateSelfBasicInfo } from '@/api';
+import { responseUnwrapper } from '@/utils/common';
+import { useDemandManageStore } from '@/stores/demandStore';
 
 const loginStore = useLoginStore()
 const { userInfo } = storeToRefs(loginStore)
 
-const balance = ref(currencyStrFormat(1000, ''))
-const coupon = ref([1])
-const attendanceCount = ref(3)
-const promoteAmount = ref(currencyStrFormat(2000, ''))
+const walletStore = useWalletStore()
+
+const demandManageStore = useDemandManageStore()
+
+const showProfileEditPopup = ref(false)
+
+const profileForm = ref<{
+  avatar: UploaderFileListItem[]
+  nickname: string
+}>({
+  avatar: [],
+  nickname: ''
+})
+const handleEditProfile = () => {
+  profileForm.value.avatar = [{
+    url: userInfo.value.avatar
+  }]
+  profileForm.value.nickname = userInfo.value.nickname
+  showProfileEditPopup.value = true
+}
+const handleSubmitProfile = () => {
+  userUpdateSelfBasicInfo({
+    nickname: profileForm.value.nickname,
+    avatar: profileForm.value.avatar[0].url!,
+    gender: '保密'
+  }).then((res) => {
+    const data = responseUnwrapper(res)
+    if (data) {
+      loginStore.reloadUserInfo()
+      showProfileEditPopup.value = false
+      showSuccessToast('修改成功')
+    }
+  })
+}
+
+demandManageStore.loadDemandCount()
+const orderSectionItems = [{
+  label: '竞价中',
+  icon: 'paid',
+}, {
+  label: '待交付',
+  icon: 'send-gift-o',
+}, {
+  label: '待签收',
+  icon: 'passed',
+}, {
+  label: '待评价',
+  icon: 'comment-o',
+}, {
+  label: '退款/售后',
+  icon: 'refund-o',
+}]
 
 </script>
 

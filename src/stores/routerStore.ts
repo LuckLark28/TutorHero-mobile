@@ -13,8 +13,6 @@ export const useRouterStore = defineStore('router', {
   }),
   getters: {
     lastPage(): string {
-      console.log(this.pageHistory[this.pageHistory.length - 1]);
-      
       return this.pageHistory[this.pageHistory.length - 1]
     },
   },
