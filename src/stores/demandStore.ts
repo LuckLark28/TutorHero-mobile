@@ -1,15 +1,19 @@
 import { defineStore } from 'pinia'
-import type { Order, PageDTO } from '@/model'
-import type { OrderQueryDTO } from '@/api/order/dto'
-import { orderGetOrderPage, demandGetDemandCount } from '@/api'
+import type { Demand, PageDTO } from '@/model'
+import { demandGetDemandPage, demandGetDemandCount } from '@/api'
 import { responseUnwrapper } from '@/utils/common'
 
 export const useDemandManageStore = defineStore({
   id: 'demandStore',
   state: () => ({
-    demandList: <Order[]>[],
+    demandList: <Demand[]>[],
     total: 0,
-    demandCount: <string[]>['0', '0', '0', '0', '0']
+    demandCount: <string[]>['0', '0', '0', '0', '0'],
+    pageDTO: <PageDTO> {
+      pageNum: 0,
+      pageSize: 20
+    },
+    demandStatus: '',
   }),
   getters: {
     totalDemandCount(): number {
@@ -17,11 +21,23 @@ export const useDemandManageStore = defineStore({
     }
   },
   actions: {
-    async loadTableData(pageDTO: PageDTO, query: OrderQueryDTO, isTutorView: boolean) {
-      const res = await orderGetOrderPage(pageDTO, query, isTutorView)
-      const data = responseUnwrapper(res)
+    async loadTableData() {
+      let res = undefined
+      if ((this.pageDTO.pageNum - 1) * this.pageDTO.pageSize < this.total) {
+        this.pageDTO.pageNum ++
+      }
+
+      // this.pageDTO.pageNum += 1
+      switch (this.demandStatus) {
+        case ('竞价中'):
+          res = await demandGetDemandPage(this.pageDTO, 'demand', 0)
+        
+      }
+      const data = responseUnwrapper(res!)
       if (data) {
-        this.demandList = data.list
+        data.list.forEach(e => {
+          this.demandList.push(e) 
+        })
         this.total = parseInt(data.total)
       }
     },
@@ -31,6 +47,11 @@ export const useDemandManageStore = defineStore({
       if (data) {
         this.demandCount = data
       }
+    },
+    async refreshData() {
+      this.demandList = []
+      this.pageDTO.pageNum = 0
+      await this.loadTableData()
     }
   }
 })

@@ -61,7 +61,7 @@
         <div style="font-size: 14px; margin-right: 20px;">查看全部</div>
       </div>
       <div class="order-section__content">
-        <div v-for="(item, index) in orderSectionItems" :key="index">
+        <div v-for="(item, index) in orderSectionItems" :key="index" @click="handleOpenDemandPage(item.label)">
           <van-badge :content="demandManageStore.demandCount[index]" :show-zero="false">
             <van-icon :name="item.icon" size="30" />
           </van-badge>
@@ -138,7 +138,9 @@
     <van-popup v-model:show="travelVisible" position="bottom" :style="{height: '90%', padding: '20px'}" round>
       <travellerAndVisa />
     </van-popup>
-
+    <transition name="right-to-left">
+      <demandList v-if="routerStore.lastPage === 'demand-list'" />
+    </transition>
   </div>
 </template>
 
@@ -156,6 +158,9 @@ import promotion from './promotion.vue'
 import appeal from './appeal.vue';
 import application from './application.vue';
 import travellerAndVisa from './travellerAndVisa.vue';
+import demandList from '../demandList/demandList.vue';
+import { useRouterStore } from '@/stores/routerStore';
+import { demandStatusList } from '@/constants/demand'
 
 const loginStore = useLoginStore()
 const { userInfo } = storeToRefs(loginStore)
@@ -163,10 +168,15 @@ const { userInfo } = storeToRefs(loginStore)
 const walletStore = useWalletStore()
 
 const demandManageStore = useDemandManageStore()
+const handleOpenDemandPage = (demandStatus: string) => {
+  demandManageStore.demandStatus = demandStatus
+  routerStore.pageHistory.push('demand-list')
+}
 
-const showProfileEditPopup = ref(false)
+const routerStore = useRouterStore()
 
 // 编辑资料
+const showProfileEditPopup = ref(false)
 const profileForm = ref<{
   avatar: UploaderFileListItem[]
   nickname: string
@@ -200,22 +210,7 @@ const handleSubmitProfile = () => {
 const balanceDialogVisible = ref(false)
 
 demandManageStore.loadDemandCount()
-const orderSectionItems = [{
-  label: '竞价中',
-  icon: 'paid',
-}, {
-  label: '待交付',
-  icon: 'send-gift-o',
-}, {
-  label: '待签收',
-  icon: 'passed',
-}, {
-  label: '待评价',
-  icon: 'comment-o',
-}, {
-  label: '退款/售后',
-  icon: 'refund-o',
-}]
+const orderSectionItems = demandStatusList
 
 // 优惠券管理
 const couponListVisible = ref(false)

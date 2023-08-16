@@ -1,4 +1,4 @@
-import type { Order, ResponseWrapper, PageWrapper, PageDTO } from '@/model'
+import type { Order, ResponseWrapper, PageWrapper, PageDTO, Demand } from '@/model'
 import { HTTPRequest } from '../request'
 import type { OrderQueryDTO } from '@/api/order/dto'
 
@@ -136,6 +136,20 @@ export function orderCancelOrder(orderId: string): Promise<ResponseWrapper<strin
 
 export function demandGetDemandCount(): Promise<ResponseWrapper<string[]>> {
   return httpRequest.get({
-    url: `/order/demand/count`
+    url: `/order/app/demand/count`
+  })
+}
+
+export function demandGetDemandPage(
+  pageDTO: PageDTO,
+  key: string,
+  status: number
+): Promise<ResponseWrapper<PageWrapper<Demand>>> {
+  return httpRequest.get({
+    url: `/order/app/demand/page`,
+    params: {
+      ...pageDTO,
+      key, status
+    }
   })
 }

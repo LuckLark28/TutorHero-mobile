@@ -16,28 +16,6 @@ export function demandPostDemand(demandDTO: DemandDTO): Promise<ResponseWrapper<
   })
 }
 
-/**
- * 用户查看自己发布的需求
- * @param pageNum
- * @param pageSize
- * @param status
- * @returns
- */
-export function demandGetDemandPage(
-  pageNum: number,
-  pageSize: number,
-  status: number
-): Promise<ResponseWrapper<PageWrapper<Demand>>> {
-  return httpRequest.get({
-    url: '/order/demand/user-page',
-    params: {
-      pageNum,
-      pageSize,
-      status
-    }
-  })
-}
-
 export function demandGetDemand(demandId: string): Promise<ResponseWrapper<Demand>> {
   return httpRequest.get({
     url: '/order/demand',
