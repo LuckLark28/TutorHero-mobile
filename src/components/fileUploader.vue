@@ -17,7 +17,6 @@
 import { ossGetToken } from '@/api/qiniu';
 import { responseUnwrapper } from '@/utils/common';
 import { showFailToast, type UploaderFileListItem } from 'vant';
-import type { Numeric } from 'vant/lib/utils';
 import { ref } from 'vue';
 import * as qiniu from 'qiniu-js'
 import { watch } from 'vue';
@@ -38,13 +37,7 @@ watch(fileListModel, (newVal) => {
 
 const fileSubscriptionList: any[] = []
 
-const uploadFile = (items: UploaderFileListItem | UploaderFileListItem[], detail: {
-    name: Numeric;
-    index: number;
-  }) => {
-    console.log(items);
-    console.log(detail);
-    
+const uploadFile = (items: UploaderFileListItem | UploaderFileListItem[]) => {
     if (items instanceof Array) {
       items.forEach(e => {
         uoploadSingleFile(e)

@@ -49,7 +49,44 @@
       </li>
     </ul>
     <van-sticky fixed :offset-bottom="inputSticky" position="bottom">
-      <van-field size="large" ref="inputRef" @keydown.enter="sendMessage" @focus="handleInputFocus" @blur="handleInputBlur" enterkeyhint="send" v-model="inputValue" placeholder="输入消息" />
+      <div ref="inputAreaRef">
+        <van-field 
+          size="large" 
+          ref="inputRef" 
+          @keydown.enter="sendTextMessage" 
+          @focus="handleInputFocus" 
+          @blur="handleInputBlur" 
+          enterkeyhint="send" 
+          v-model="inputValue" 
+          placeholder="输入消息"
+        >
+          <template #button>
+            <van-button style="padding: 0 ;width: 30px; height: 30px;" round @click="handleSelectFile"><van-icon name="plus" /></van-button>
+          </template>
+        </van-field>
+        <div class="send-file-section" v-if="sendFileVisible">
+          <van-row>
+            <van-col :span="6" v-for="(btn) in sendFileSectionButtons" :key="btn.key">
+              <div class="send-file-button">
+                <van-uploader accept="*" v-if="btn.key === 'file'" :after-read="uploadFile" v-model="fileList" multiple :preview-image="false">
+                  <div class="send-file-button__icon">
+                    <van-icon :name="btn.icon" v-if="btn.icon" size="28" />
+                    <van-image :src="getAssetsFile(btn.image!)" v-else style="height: 28px; width: 28px;" />
+                  </div>
+                  <p>{{ btn.name }}</p>
+                </van-uploader>
+                <div v-else @click="handleClickSendFileButton(btn.key)">
+                  <div class="send-file-button__icon">
+                    <van-icon :name="btn.icon" v-if="btn.icon" size="28" />
+                    <van-image :src="getAssetsFile(btn.image!)" v-else style="height: 28px; width: 28px;" />
+                  </div>
+                  <p>{{ btn.name }}</p>
+                </div>
+              </div>
+            </van-col>
+          </van-row>
+        </div>
+      </div>
     </van-sticky>
   </div>
 </template>
@@ -72,6 +109,11 @@ import { onMounted, onUnmounted } from 'vue';
 import type { IExpansionListenerData } from '@rongcloud/engine';
 import { ChatMessageType } from '@/config/im';
 import { useClickAway, useRect } from '@vant/use';
+import { getAssetsFile } from '@/utils/file';
+import type { UploaderFileListItem } from 'vant';
+import { ossGetToken } from '@/api/qiniu';
+import * as qiniu from 'qiniu-js'
+import { sendSingleMessage } from '@/utils/im';
 
 const imStore = useIMStore()
 const { currentUser } = storeToRefs(imStore)
@@ -96,7 +138,7 @@ useClickAway(inputRef, () => {
 
 const inputSticky = ref(0)
 const handleInputFocus = () => {
-  console.log(navPage.value);
+  closeSendFileSection()
   if (navigator.userAgent.includes('iPhone')) {
     setTimeout(() => {
       if (navPage.value && useRect(navBarRef).bottom > 0) {
@@ -110,14 +152,13 @@ const handleInputFocus = () => {
   }
 }
 const handleInputBlur = () => {
-  console.log('blur');
   if (navigator.userAgent.includes('iPhone')) {
     inputSticky.value = 0
     navPage.value.style!.bottom = '0'
   }
 }
 
-const sendMessage = () => {
+const sendTextMessage = () => {
   if (inputValue.value.trim().length == 0) {
     return
   }
@@ -125,34 +166,84 @@ const sendMessage = () => {
     text: inputValue.value,
     attachments: []
   })
-  RongIMLib.sendMessage(
-    {
-      conversationType: RongIMLib.ConversationType.PRIVATE,
-      targetId: imStore.currentUser.id
-    },
-    message,
-    {
-      canIncludeExpansion: true,
-      expansion: {
-        readStatus: '0'
-      }
-    }
-  ).then((message) => {
-    imStore.conversationList.find(
-      (conversation) => conversation.targetId == imStore.currentUser.id
-    )!.latestMessage = message.data!
-    imStore.conversationList = imStore.conversationList.sort(
-      (a, b) => (b.latestMessage?.sentTime || 0) - (a.latestMessage?.sentTime || 0)
-    )
-    _resetInputValue()
+  _sendSingleMessage(message)
+}
 
-    // 在 messageList 渲染数据
-    messages.value.push(message.data!)
-    nextTick(() => {
-      chatThreadRef.value.scrollTo({ top: chatThreadRef.value.scrollHeight, behavior: 'smooth' })
+// 点击发送文件的 + 号
+const sendFileVisible = ref(false)
+const inputAreaRef = ref()
+const sendFileSectionButtons = [{
+//   key: 'image',
+//   name: '图片/文件',
+//   icon: 'photo',
+// }, {
+  key: 'file',
+  name: '图片/文件',
+  image: 'static/folder.svg',
+}, {
+  key: 'phone',
+  name: '语音电话',
+  icon: 'phone',
+}, {
+  key: 'demand',
+  name: '需求',
+  icon: 'todo-list',
+}]
+const handleSelectFile = () => {
+  sendFileVisible.value = true
+  inputSticky.value = 100
+}
+const closeSendFileSection = () => {
+  sendFileVisible.value = false
+  inputSticky.value = 0
+}
+const handleClickSendFileButton = (key: string) => {
+  console.log(key);
+}
+const uploadFile = (items: UploaderFileListItem | UploaderFileListItem[]) => {
+  if (items instanceof Array) {
+    items.forEach(e => {
+      uploadSingleFile(e)
     })
+  } else {
+    uploadSingleFile(items)
+  }
+}
+const fileSubscriptionList = []
+const fileList = ref<UploaderFileListItem[]>([])
+const uploadSingleFile = (e: UploaderFileListItem) => {
+  e.status = 'uploading'
+  fileSubscriptionList.push(undefined)
+  ossGetToken(e.file!.name).then((res) => {
+    const data = responseUnwrapper(res)
+    if (data) {
+      const observable = qiniu.upload(e.file!, data.key, data.token)
+      const fileIndex = fileList.value.indexOf(e)
+      
+      fileSubscriptionList[fileIndex] = observable.subscribe({
+        next: () => { },
+        error: () => {
+          e.status = 'failed'
+        },
+        complete: (res) => {
+          e.status = 'done'
+          e.url = import.meta.env.VITE_APP_OSS_URL + res.key
+          _sendSingleMessage(new ChatMessageType({
+            text: '',
+            attachments: [{
+              type: e.file!.type,
+              url: e.url!,
+              name: e.file!.name,
+            }]
+          }))
+        }
+      })
+    }
   })
 }
+useClickAway(inputAreaRef, () => {
+  closeSendFileSection()
+})
 
 const _resetInputValue = () => {
   inputValue.value = ''
@@ -173,6 +264,8 @@ const getHistoryMessages = () => {
     if (res.data) {
       // 更新消息的已读状态
       res.data.list.forEach((ele) => {
+        console.log(ele);
+        
         if (ele.expansion?.readStatus === '0' && ele.senderUserId !== userInfo.id) {
           RongIMLib.updateMessageExpansion(
             {
@@ -334,6 +427,25 @@ const handleUserClick = (userId: string, event: MouseEvent) => {
   }
 }
 
+// 发送消息
+const _sendSingleMessage = (message: RongIMLib.BaseMessage) => {
+  sendSingleMessage(message, imStore.currentUser.id).then((message) => {
+    imStore.conversationList.find(
+      (conversation) => conversation.targetId == imStore.currentUser.id
+    )!.latestMessage = message.data!
+    imStore.conversationList = imStore.conversationList.sort(
+      (a, b) => (b.latestMessage?.sentTime || 0) - (a.latestMessage?.sentTime || 0)
+    )
+    _resetInputValue()
+
+    // 在 messageList 渲染数据
+    messages.value.push(message.data!)
+    nextTick(() => {
+      chatThreadRef.value.scrollTo({ top: chatThreadRef.value.scrollHeight, behavior: 'smooth' })
+    })
+  })
+}
+
 // 60 秒重新渲染发送时间
 const chatTimeLoad = ref(true)
 setInterval(() => {
@@ -373,6 +485,9 @@ setInterval(() => {
     .message-inside {
       padding: 16px 20px 10px 20px;
     }
+  }
+  li:last-child {
+    margin-bottom: 50px;
   }
   .chat-status {
     margin-top: 0.3rem;
@@ -426,6 +541,26 @@ setInterval(() => {
   :deep(.file-count) {
     font-size: 0.8rem;
     color: white;
+  }
+}
+
+.send-file-section {
+  background-color: white;
+  .send-file-button {
+    margin: 10px;
+    text-align: center;
+    .send-file-button__icon {
+      background-color: var(--el-color-info-light-9);
+      border-radius: 10px;
+      padding: 10px 5px;
+      width: 40px;
+      height: 28px;
+      margin: 0 auto;
+    }
+    p {
+      margin: 10px 0 0;
+      font-size: 14px;
+    }
   }
 }
 </style>
