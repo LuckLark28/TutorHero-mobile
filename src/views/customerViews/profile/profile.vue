@@ -37,18 +37,20 @@
         <van-tag plain type="danger" size="large">推广人计划</van-tag>
         <span style="margin-left: 10px;">查看校园推广人权益</span>
       </div>
-      <van-button round type="warning" style="width: 80px; height: 25px; margin-top: 2px;">去看看</van-button>
+      <van-button round type="warning" style="width: 80px; height: 25px; margin-top: 2px;" @click="promotionVisible = true">
+        去看看
+      </van-button>
     </div>
     <div class="account-action">
-      <div>
+      <div @click="balanceDialogVisible = true">
         ¥<span style="font-size: 20px;">{{ walletStore.balanceStr.split('.')[0] }}</span>.<span>{{ walletStore.balanceStr.split('.')[1] }}</span>
         <p>钱包余额</p>
       </div>
-      <div>
+      <div @click="couponListVisible = true">
         <span style="font-size: 20px;">{{ walletStore.couponList.length }}</span><span> 张</span>
         <p>优惠券</p>
       </div>
-      <div>
+      <div @click="promotionVisible = true">
         ¥<span style="font-size: 20px;">{{ walletStore.promoteAmountStr.split('.')[0] }}</span>.<span>{{ walletStore.promoteAmountStr.split('.')[1] }}</span>
         <p>推广收益</p>
       </div>
@@ -68,17 +70,17 @@
       </div>
     </div>
     <div class="link-cell">
-      <van-grid>
+      <van-grid :column-num="2">
         <!-- <van-grid-item>
           <van-image
             src="https://fastly.jsdelivr.net/npm/@vant/assets/apple-1.jpeg"
           />
           <p style="margin: 10px 0; font-size: 12px;">分享助力</p>
         </van-grid-item> -->
-        <van-grid-item icon="photo-o" text="留学申诉" />
-        <van-grid-item icon="photo-o" text="硕士申请" />
-        <van-grid-item icon="photo-o" text="旅游/签证" />
-        <van-grid-item icon="photo-o" text="校招/实习" />
+        <van-grid-item icon="fire-o" text="留学申诉" @click="appealVisible = true" />
+        <van-grid-item icon="hotel-o" text="硕士申请" @click="applicationVisible = true" />
+        <!-- <van-grid-item icon="photo-o" text="旅游/签证" @click="travelVisible = true" />
+        <van-grid-item icon="photo-o" text="校招/实习" /> -->
       </van-grid>
     </div>
     <van-popup v-model:show="showProfileEditPopup" round :style="{ padding: '32px' }">
@@ -105,6 +107,37 @@
         </div>
       </van-form>
     </van-popup>
+    <van-popup v-model:show="balanceDialogVisible" round :style="{ padding: '10px 32px 20px' }">
+      <div style="display: flex; justify-content: space-between;">
+        <h3>钱包余额: {{ currencyFormat(walletStore.balanceCurrency) }}</h3>
+      </div>
+      <van-button round block type="primary" @click="balanceDialogVisible = false">
+        充值
+      </van-button>
+      <van-button round block type="warning" @click="balanceDialogVisible = false" style="margin-top: 10px;">
+        提现
+      </van-button>
+    </van-popup>
+    <van-popup v-model:show="couponListVisible" round :style="{ maxHeight: '400px', overflow: 'scroll', padding: '20px 32px' }">
+      <van-empty
+        :image="getAssetsFile('static/empty-image.png')"
+        image-size="80"
+        description="暂无优惠券"
+        v-if="walletStore.couponList.length === 0"
+      />
+    </van-popup>
+    <van-popup v-model:show="promotionVisible" position="bottom" :style="{height: '90%', padding: '20px'}" round>
+      <promotion />
+    </van-popup>
+    <van-popup v-model:show="appealVisible" position="bottom" :style="{height: '90%', padding: '20px'}" round>
+      <appeal />
+    </van-popup>
+    <van-popup v-model:show="applicationVisible" position="bottom" :style="{height: '90%', padding: '20px'}" round>
+      <application />
+    </van-popup>
+    <van-popup v-model:show="travelVisible" position="bottom" :style="{height: '90%', padding: '20px'}" round>
+      <travellerAndVisa />
+    </van-popup>
 
   </div>
 </template>
@@ -116,8 +149,13 @@ import { storeToRefs } from 'pinia';
 import { showSuccessToast, type UploaderFileListItem } from 'vant';
 import { useWalletStore } from '@/stores/walletStore'
 import { userUpdateSelfBasicInfo } from '@/api';
-import { responseUnwrapper } from '@/utils/common';
+import { currencyFormat, responseUnwrapper } from '@/utils/common';
 import { useDemandManageStore } from '@/stores/demandStore';
+import { getAssetsFile } from '@/utils/file';
+import promotion from './promotion.vue'
+import appeal from './appeal.vue';
+import application from './application.vue';
+import travellerAndVisa from './travellerAndVisa.vue';
 
 const loginStore = useLoginStore()
 const { userInfo } = storeToRefs(loginStore)
@@ -128,6 +166,7 @@ const demandManageStore = useDemandManageStore()
 
 const showProfileEditPopup = ref(false)
 
+// 编辑资料
 const profileForm = ref<{
   avatar: UploaderFileListItem[]
   nickname: string
@@ -157,6 +196,9 @@ const handleSubmitProfile = () => {
   })
 }
 
+// 余额管理
+const balanceDialogVisible = ref(false)
+
 demandManageStore.loadDemandCount()
 const orderSectionItems = [{
   label: '竞价中',
@@ -174,6 +216,21 @@ const orderSectionItems = [{
   label: '退款/售后',
   icon: 'refund-o',
 }]
+
+// 优惠券管理
+const couponListVisible = ref(false)
+
+// 推广收益管理
+const promotionVisible = ref(false)
+
+// 申诉
+const appealVisible = ref(false)
+
+// 硕士申请
+const applicationVisible = ref(false)
+
+// 旅游/签证
+const travelVisible = ref(false)
 
 </script>
 
@@ -238,6 +295,7 @@ const orderSectionItems = [{
     margin: 5px 0 0;
   }
 }
+
 :deep(.van-button) {
   padding: 0px;
 }

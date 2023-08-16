@@ -11,7 +11,11 @@ export const useDemandManageStore = defineStore({
     total: 0,
     demandCount: <string[]>['0', '0', '0', '0', '0']
   }),
-  getters: {},
+  getters: {
+    totalDemandCount(): number {
+      return this.demandCount.reduce((a, b) => a + parseInt(b), 0)
+    }
+  },
   actions: {
     async loadTableData(pageDTO: PageDTO, query: OrderQueryDTO, isTutorView: boolean) {
       const res = await orderGetOrderPage(pageDTO, query, isTutorView)

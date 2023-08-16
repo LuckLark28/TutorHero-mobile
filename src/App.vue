@@ -23,7 +23,7 @@
       <!-- <van-tabbar-item name="demand-list" icon="friends-o">Tutor</van-tabbar-item> -->
       <!-- <van-tabbar-item icon="add">发布需求</van-tabbar-item> -->
       <van-tabbar-item name="conversationList" icon="chat-o">消息</van-tabbar-item>
-      <van-tabbar-item name="profile" icon="manager-o">我的</van-tabbar-item>
+      <van-tabbar-item name="profile" icon="manager-o" :badge="demandManageStore.totalDemandCount">我的</van-tabbar-item>
     </van-tabbar>
   </div>
 </template>
@@ -48,11 +48,11 @@ import * as RongIMLib from '@rongcloud/imlib-next'
 import { imGetOnlineStatus, userGetPublicInfos } from './api';
 import { responseUnwrapper } from './utils/common';
 import type { UserBaseInfo } from './model';
-
+import { useDemandManageStore } from './stores/demandStore';
 
 const loginStore = useLoginStore()
-
 const routerStore = useRouterStore()
+const demandManageStore = useDemandManageStore()
 
 const { tabPage } = storeToRefs(routerStore)
 
