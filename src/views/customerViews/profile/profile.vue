@@ -58,10 +58,12 @@
     <div class="order-section">
       <div style="display: flex; justify-content: space-between;">
         <h3 class="order-section__title">我的需求</h3>
-        <div style="font-size: 14px; margin-right: 20px;">查看全部</div>
+        <div style="font-size: 14px; margin-right: 20px;" @click="handleOpenDemandPage('竞价中')">
+          查看全部 <van-icon name="arrow" />
+        </div>
       </div>
       <div class="order-section__content">
-        <div v-for="(item, index) in orderSectionItems" :key="index" @click="handleOpenDemandPage(item.label)">
+        <div v-for="(item, index) in demandStatusList.slice(0, 5)" :key="index" @click="handleOpenDemandPage(item.label)">
           <van-badge :content="demandManageStore.demandCount[index]" :show-zero="false">
             <van-icon :name="item.icon" size="30" />
           </van-badge>
@@ -210,7 +212,6 @@ const handleSubmitProfile = () => {
 const balanceDialogVisible = ref(false)
 
 demandManageStore.loadDemandCount()
-const orderSectionItems = demandStatusList
 
 // 优惠券管理
 const couponListVisible = ref(false)

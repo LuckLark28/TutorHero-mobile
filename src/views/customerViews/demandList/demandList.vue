@@ -1,45 +1,37 @@
 <template>
   <div class="nav-page" style="overflow: scroll;">
-    <!-- <van-nav-bar
-      left-text="返回"
-      left-arrow
-      @click-left="handleClickBack"
-      class="nav-bar"
-      title="我的需求"
-      fixed
-    /> -->
     <van-sticky>
-      <div class="sticky-section">
-        <form action="/">
-          <!-- <van-search style="height: 40px;" :background="naviBackgroundColor" v-model="searchQuery" shape="round" placeholder="请输入搜索关键词" /> -->
-        </form>
+      <div style="height: 46px; background-color: var(--el-color-primary);">
+        <van-nav-bar
+          left-text="返回"
+          left-arrow
+          @click-left="handleClickBack"
+          class="nav-bar"
+          title="我的需求"
+        />
       </div>
-      <van-nav-bar
-        left-text="返回"
-        left-arrow
-        @click-left="handleClickBack"
-        class="nav-bar"
-        title="我的需求"
-      />
       <van-tabs :background="naviBackgroundColor" title-active-color="white" color="white" title-inactive-color="white" v-model:active="demandManageStore.demandStatus" @change="onChange">
-        <van-tab v-for="item in demandStatusList" :key="item.value" :title="item.label" :name="item.label" />
+        <van-tab v-for="item in demandStatusList" :key="item.label" :title="item.label" :name="item.label" />
       </van-tabs>
     </van-sticky>
     <div >
       <van-pull-refresh v-model="refreshing" @refresh="onRefresh">
+        <van-empty 
+          description="没有数据噢，快去发布需求吧！" 
+          v-if="finished && demandManageStore.demandList.length == 0"
+        />
         <van-list
           v-model:loading="loading"
           :finished="finished"
           finished-text="没有更多了"
           @load="onLoad"
+          v-else
         >
-          <van-card
-            num="2"
-            price="2.00"
-            desc="描述信息"
-            title="商品标题"
-            thumb="https://fastly.jsdelivr.net/npm/@vant/assets/ipad.jpeg"
-            v-for="(demand, index) in demandManageStore.demandList" :key="index" @click="handleShowDemandDeatil(demand)"
+          <demandCard
+            v-for="(demand, index) in demandManageStore.demandList"
+            :key="index"
+            @click="handleShowDemandDeatil(demand)"
+            :demand="demand"
           />
         </van-list>
       </van-pull-refresh>
@@ -54,6 +46,7 @@ import { useRouterStore } from '@/stores/routerStore';
 import { useDemandManageStore } from '@/stores/demandStore';
 import type { Demand } from '@/model';
 import { demandStatusList } from '@/constants/demand'
+import demandCard from './demandCard.vue';
 
 const demandManageStore = useDemandManageStore()
 
@@ -103,10 +96,7 @@ const handleShowDemandDeatil = (demand: Demand) => {
   console.log(demand);
 }
 
-
 const naviBackgroundColor = '#409eff'
-
-
 
 const routerStore = useRouterStore()
 const handleClickBack = () => {
@@ -116,5 +106,7 @@ const handleClickBack = () => {
 </script>
 
 <style scoped lang="less">
-
+.van-hairline--bottom:after {
+  border-bottom-width: 0;
+}
 </style>

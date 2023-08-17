@@ -99,7 +99,7 @@ export interface Demand {
 
   description: string
   fileUrls: string[]
-  deadline: number
+  deadline: string
   budget: string
   status?: string
 }

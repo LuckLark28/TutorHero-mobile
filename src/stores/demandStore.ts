@@ -22,17 +22,10 @@ export const useDemandManageStore = defineStore({
   },
   actions: {
     async loadTableData() {
-      let res = undefined
       if ((this.pageDTO.pageNum - 1) * this.pageDTO.pageSize < this.total) {
         this.pageDTO.pageNum ++
       }
-
-      // this.pageDTO.pageNum += 1
-      switch (this.demandStatus) {
-        case ('竞价中'):
-          res = await demandGetDemandPage(this.pageDTO, 'demand', 0)
-        
-      }
+      const res = await demandGetDemandPage(this.pageDTO, this.demandStatus)
       const data = responseUnwrapper(res!)
       if (data) {
         data.list.forEach(e => {

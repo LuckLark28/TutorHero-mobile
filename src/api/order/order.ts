@@ -143,13 +143,12 @@ export function demandGetDemandCount(): Promise<ResponseWrapper<string[]>> {
 export function demandGetDemandPage(
   pageDTO: PageDTO,
   key: string,
-  status: number
 ): Promise<ResponseWrapper<PageWrapper<Demand>>> {
   return httpRequest.get({
     url: `/order/app/demand/page`,
     params: {
       ...pageDTO,
-      key, status
+      key
     }
   })
 }
