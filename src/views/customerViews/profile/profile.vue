@@ -141,7 +141,7 @@
       <travellerAndVisa />
     </van-popup>
     <transition name="right-to-left">
-      <demandList v-if="routerStore.lastPage === 'demand-list'" />
+      <demandList v-if="routerStore.pageHistory.includes('demand-list')" />
     </transition>
   </div>
 </template>

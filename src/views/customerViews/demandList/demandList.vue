@@ -1,15 +1,13 @@
 <template>
   <div class="nav-page" style="overflow: scroll;">
     <van-sticky>
-      <div style="height: 46px; background-color: var(--el-color-primary);">
-        <van-nav-bar
-          left-text="返回"
-          left-arrow
-          @click-left="handleClickBack"
-          class="nav-bar"
-          title="我的需求"
-        />
-      </div>
+      <van-nav-bar
+        left-text="返回"
+        left-arrow
+        @click-left="handleClickBack"
+        class="nav-bar"
+        title="我的需求"
+      />
       <van-tabs :background="naviBackgroundColor" title-active-color="white" color="white" title-inactive-color="white" v-model:active="demandManageStore.demandStatus" @change="onChange">
         <van-tab v-for="item in demandStatusList" :key="item.label" :title="item.label" :name="item.label" />
       </van-tabs>
@@ -36,6 +34,9 @@
         </van-list>
       </van-pull-refresh>
     </div>
+    <transition>
+      <demandDetail v-if="routerStore.lastPage === 'demand-detail'" />
+    </transition>
   </div>
 </template>
 
@@ -47,6 +48,7 @@ import { useDemandManageStore } from '@/stores/demandStore';
 import type { Demand } from '@/model';
 import { demandStatusList } from '@/constants/demand'
 import demandCard from './demandCard.vue';
+import demandDetail from './demandDetail.vue';
 
 const demandManageStore = useDemandManageStore()
 
@@ -93,11 +95,11 @@ const onRefresh = () => {
 };
 
 const handleShowDemandDeatil = (demand: Demand) => {
-  console.log(demand);
+  demandManageStore.currentDemandData = demand
+  routerStore.pageHistory.push('demand-detail')
 }
 
 const naviBackgroundColor = '#409eff'
-
 const routerStore = useRouterStore()
 const handleClickBack = () => {
   routerStore.backToLastPage()

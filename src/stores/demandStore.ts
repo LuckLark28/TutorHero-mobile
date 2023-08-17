@@ -14,6 +14,7 @@ export const useDemandManageStore = defineStore({
       pageSize: 20
     },
     demandStatus: '',
+    currentDemandData: <Demand>{}
   }),
   getters: {
     totalDemandCount(): number {

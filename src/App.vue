@@ -6,8 +6,8 @@
     <div style="max-height: calc(100vh - 50px - env(safe-area-inset-bottom)); overflow: scroll; ">
       <home :hidden="tabPage !== 'home'" />
       <!-- <tutorList :hidden="tabPage !== 'tutor'" /> -->
-      <chatroom :hidden="tabPage !== 'conversationList'" />
-      <profile :hidden="tabPage !== 'profile'" />
+      <chatroom :hidden="tabPage !== 'conversationList'" v-if="loginStore.userInfo.id !== ''" />
+      <profile :hidden="tabPage !== 'profile'" v-if="loginStore.userInfo.id !== ''" />
     </div>
 
     <transition name="right-to-left">
@@ -23,7 +23,9 @@
       <!-- <van-tabbar-item name="demand-list" icon="friends-o">Tutor</van-tabbar-item> -->
       <!-- <van-tabbar-item icon="add">发布需求</van-tabbar-item> -->
       <van-tabbar-item name="conversationList" icon="chat-o">消息</van-tabbar-item>
-      <van-tabbar-item name="profile" icon="manager-o" :badge="demandManageStore.totalDemandCount">我的</van-tabbar-item>
+      <van-tabbar-item name="profile" icon="manager-o" :badge="demandManageStore.totalDemandCount" :badge-props="{showZero: false}">
+        我的
+      </van-tabbar-item>
     </van-tabbar>
   </div>
 </template>

@@ -9,7 +9,8 @@ export const useRouterStore = defineStore('router', {
       'conversationList',
       'profile',
       'postDemand',
-    ]
+    ],
+    params: <{[index: string]: string}>{}
   }),
   getters: {
     lastPage(): string {
@@ -23,6 +24,7 @@ export const useRouterStore = defineStore('router', {
       }
       if (params['historyPage']) {
         this.pageHistory.push(params['historyPage'])
+        this.params = params
       }
     },
     backToLastPage() {
