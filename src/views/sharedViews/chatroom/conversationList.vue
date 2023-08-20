@@ -8,11 +8,15 @@
     />
     <div class="top-section">
       <div class="section-card" @click="handleClickNewOffers">
-        <van-icon name="balance-list-o" size="30" color="#409eff" />
+        <van-badge :show-zero="false" :content="1">
+          <van-icon name="balance-list-o" size="30" color="#409eff" />
+        </van-badge>
         <div class="section-title">新的报价</div>
       </div>
       <div class="section-card">
-        <van-icon name="gift-o" size="30" color="#409eff" />
+        <van-badge :show-zero="false" :content="1">
+          <van-icon name="gift-o" size="30" color="#409eff" />
+        </van-badge>
         <div class="section-title">新的交付</div>
       </div>
       <!-- <div class="section-card">
@@ -54,8 +58,9 @@
             <div style="width: 20px">
               <van-badge
                 style="margin-top: 10px"
-                :value="conversation.unreadMentionedCount"
-                :hidden="conversation.unreadMentionedCount === 0"
+                :content="conversation.unreadMessageCount"
+                max="99"
+                :show-zero="false"
               />
             </div>
           </div>
@@ -109,11 +114,12 @@ import { storeToRefs } from 'pinia';
 import { responseUnwrapper, stringEllipsis } from '@/utils/common';
 import { tsToFamiliarStr } from '@/utils/timeUtils';
 import chatroom from './chatroom.vue';
-import { userGetUserBasicInfo, offerGetUserReceived } from '@/api';
+import { userGetUserBasicInfo, offerGetUserReceived, userGetPublicInfos, imGetOnlineStatus } from '@/api';
 import type { IAReceivedConversation } from '@rongcloud/imlib-next';
 import offerListView from '@/views/components/offerList.vue';
-import type { CustomOffer } from '@/model';
+import type { CustomOffer, UserBaseInfo } from '@/model';
 import offerDetail from '@/views/components/offerDetail.vue';
+import * as RongIMLib from '@rongcloud/imlib-next';
 
 const routerStore = useRouterStore()
 const imStore = useIMStore()
@@ -162,6 +168,56 @@ const handleClickConversation = (index: number, conversation: IAReceivedConversa
     (elements[index] as HTMLElement).style.backgroundColor = 'initial'
   }, 500)
   
+}
+
+// 监听新消息的到来
+RongIMLib.addEventListener(RongIMLib.Events.MESSAGES, () => {
+  RongIMLib.getConversationList({
+    count: 100
+  }).then((res) => {
+    if (res.data) {
+      imStore.conversationListLoaded = true
+      const conversationList = res.data.sort(
+        (a, b) => (b.latestMessage?.sentTime || 0) - (a.latestMessage?.sentTime || 0)
+      )
+      imStore.setConversationList(conversationList)
+      const userIds = conversationList.slice(0, 20).map((item) => item.targetId)
+      const conversationUserIdMap: Map<string, UserBaseInfo> = new Map()
+      if (userIds && userIds.length > 0) {
+        // 第一步，获取会话列表对应的用户信息
+        userGetPublicInfos(userIds).then((res) => {
+          const data = responseUnwrapper(res)
+          if (data) {
+            data.forEach((e) => {
+              conversationUserIdMap.set(e.id, e)
+            })
+            imStore.setUserIdUserMap(conversationUserIdMap)
+          }
+          // 第二步，获取会话列表对应的用户在线状态
+          getOnlineStatus()
+        })
+      }
+    }
+  })
+})
+
+const getOnlineStatus = () => {
+  const userIds: string[] = []
+  for (const key of imStore.userIdUserMap.keys()) {
+    userIds.push(key)
+  }
+  const userIdIsOnlineMap = new Map()
+  if (userIds.length > 0) {
+    imGetOnlineStatus(userIds).then((res) => {
+      const data = responseUnwrapper(res)
+      if (data) {
+        Object.keys(data).forEach((key) => {
+          userIdIsOnlineMap.set(key, data[key])
+        })
+        imStore.setUserIdIsOnlineMap(userIdIsOnlineMap)
+      }
+    })
+  }
 }
 
 // 60 秒重新渲染发送时间

@@ -22,7 +22,7 @@
       <van-tabbar-item name="home" icon="home-o">首页</van-tabbar-item>
       <!-- <van-tabbar-item name="demand-list" icon="friends-o">Tutor</van-tabbar-item> -->
       <!-- <van-tabbar-item icon="add">发布需求</van-tabbar-item> -->
-      <van-tabbar-item name="conversationList" icon="chat-o">消息</van-tabbar-item>
+      <van-tabbar-item name="conversationList" icon="chat-o" :badge="imStore.unreadMessageCount" :badge-props="{showZero: false}">消息</van-tabbar-item>
       <van-tabbar-item name="profile" icon="manager-o" :badge="demandManageStore.totalDemandCount" :badge-props="{showZero: false}">
         我的
       </van-tabbar-item>

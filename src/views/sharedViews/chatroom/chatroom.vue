@@ -98,11 +98,9 @@ import { useLoginStore } from '@/stores/loginStore';
 import { storeToRefs } from 'pinia';
 import type { IAReceivedMessage } from '@rongcloud/imlib-next';
 import * as RongIMLib from '@rongcloud/imlib-next';
-import { getCustomOffer } from '@/api';
 import { responseUnwrapper } from '@/utils/common';
 import { tsToFamiliarStr } from '@/utils/timeUtils';
 import { nextTick } from 'vue';
-import { CustomOfferStatus } from '@/constants/order'
 import { useRouterStore } from '@/stores/routerStore';
 import normalMessage from './components/normalMessage.vue';
 import { onMounted, onUnmounted } from 'vue';
@@ -274,35 +272,6 @@ const getHistoryMessages = () => {
             },
             ele
           )
-        }
-        // 如果是报价信息，
-        if (ele.messageType === 't:Quote') {
-          // 如果过期
-          if (Date.now() - ele.sentTime > 864000000 && ele.expansion?.orderStatus !== '2') {
-            RongIMLib.updateMessageExpansion(
-              {
-                ...ele.expansion,
-                orderStatus: CustomOfferStatus.TIME_OUT
-              },
-              ele
-            )
-          } else if (ele.expansion?.orderStatus === CustomOfferStatus.WAITING_ACCEPT) {
-            const customOfferId = ele.content.id
-
-            getCustomOffer(customOfferId).then((res) => {
-              const data = responseUnwrapper(res)
-              console.log(data);
-              if (data && data.status === '已接受') {
-                RongIMLib.updateMessageExpansion(
-                  {
-                    ...ele.expansion,
-                    orderStatus: CustomOfferStatus.ACCEPTED
-                  },
-                  ele
-                )
-              }
-            })
-          }
         }
       })
       messages.value = res.data.list

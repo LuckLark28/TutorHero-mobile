@@ -23,7 +23,6 @@ export const ChatMessageType = registerMessageType<ChatMessage>(
 // 全局消息事件监听
 RongIMLib.addEventListener(RongIMLib.Events.MESSAGES, (evt) => {
   const message = evt.messages[0]
-  new Audio(getAssetsFile('globalStatic/notification.mp3')).play()
   if (!window.location.href.includes('/chatroom')) {
     showNotify({
       type: 'primary',
