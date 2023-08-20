@@ -68,7 +68,7 @@
       </div>
     </div>
     <transition name="right-to-left">
-      <chatroom v-if="routerStore.lastPage === 'chatroom'" />
+      <chatroom v-if="routerStore.pageHistory.includes('chatroom')" />
     </transition>
     <transition name="right-to-left">
       <div class="nav-page" v-if="routerStore.pageHistory.includes('offer-list')">

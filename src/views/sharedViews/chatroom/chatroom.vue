@@ -88,6 +88,9 @@
         </div>
       </div>
     </van-sticky>
+    <transition name="right-to-left">
+      <tutorDetail v-if="routerStore.pageHistory.includes('tutor-detail')" />
+    </transition>
   </div>
 </template>
 
@@ -112,6 +115,9 @@ import type { UploaderFileListItem } from 'vant';
 import { ossGetToken } from '@/api/qiniu';
 import * as qiniu from 'qiniu-js'
 import { sendSingleMessage } from '@/utils/im';
+import tutorDetail from '@/views/customerViews/tutorList/tutorDetail.vue';
+import { tutorGetProfile } from '@/api';
+import { useTutorProfileStore } from '@/stores/tutorProfile';
 
 const imStore = useIMStore()
 const { currentUser } = storeToRefs(imStore)
@@ -386,13 +392,19 @@ const _isOther = (item: IAReceivedMessage) => {
   return item.senderUserId === imStore.currentUser.id
 }
 
+const tutorProfileStore = useTutorProfileStore()
 const handleUserClick = (userId: string, event: MouseEvent) => {
   const eventTarget = event.target as Element
   if (
-    eventTarget.className.indexOf('self') !== -1 ||
     eventTarget.className.indexOf('other') !== -1
   ) {
-    // window.open(`/account/profile/${userId}`, '_blank')
+    tutorGetProfile(userId).then(res => {
+      const data = responseUnwrapper(res)
+      if (data) {
+        tutorProfileStore.setTutorProfile(data)
+        routerStore.pageHistory.push('tutor-detail')
+      }
+    })
   }
 }
 

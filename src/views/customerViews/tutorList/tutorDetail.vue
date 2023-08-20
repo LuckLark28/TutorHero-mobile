@@ -147,6 +147,10 @@ const active = ref(0)
 
 const imStore = useIMStore()
 const handleToChat = () => {
+  if (routerStore.pageHistory.includes('chatroom')) {
+    routerStore.backToLastPage()
+    return
+  }
   userGetUserBasicInfo(tutor.value.id).then((res) => {
     const data = responseUnwrapper(res)
     if (data) {
