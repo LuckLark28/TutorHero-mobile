@@ -10,25 +10,13 @@
           <p class="ip-info">IP 属地：中国</p>
           <div style="display: flex; justify-content: right;">
             <van-button type="default" round style="height: 30px; margin-right: 10px; padding: 0 10px;" @click="handleEditProfile">编辑资料</van-button>
-            <!-- <van-button round style="height: 30px; width: 30px;">
+            <van-button round style="height: 30px; width: 30px;" @click="showSetting = true">
               <van-icon name="setting-o" />
-            </van-button> -->
+            </van-button>
           </div>
           <!-- <p class="education">
             你已连续签到 1 天
           </p> -->
-        </van-col>
-        <van-col :span="6">
-          <div style="display: flex; justify-content: space-between; font-size: 12px;;">
-            <!-- <div style="text-align: center;">
-              <van-icon name="service-o" size="20" />
-              <p style="margin: 0;">编辑资料</p>
-            </div>
-            <div style="text-align: center;">
-              <van-icon name="setting-o" size="20" />
-              <p style="margin: 0;">设置</p>
-            </div> -->
-          </div>
         </van-col>
       </van-row>
     </div>
@@ -143,6 +131,16 @@
     <transition name="right-to-left">
       <demandList v-if="routerStore.pageHistory.includes('demand-list')" />
     </transition>
+    <van-action-sheet v-model:show="showSetting" :actions="actions" @select="onSelect" />
+    <!-- <van-popup
+      v-model:show="showSetting"
+      position="bottom"
+      :style="{ height: '30%' }"
+    >
+      <van-cell-group>
+        <van-cell title="退出登录" is-link @click="handleLogout" />
+      </van-cell-group>
+    </van-popup> -->
   </div>
 </template>
 
@@ -150,7 +148,7 @@
 import { ref } from 'vue';
 import { useLoginStore } from '@/stores/loginStore';
 import { storeToRefs } from 'pinia';
-import { showSuccessToast, type UploaderFileListItem } from 'vant';
+import { showSuccessToast, type ActionSheetAction, type UploaderFileListItem } from 'vant';
 import { useWalletStore } from '@/stores/walletStore'
 import { userUpdateSelfBasicInfo } from '@/api';
 import { currencyFormat, responseUnwrapper } from '@/utils/common';
@@ -206,6 +204,18 @@ const handleSubmitProfile = () => {
       showSuccessToast('修改成功')
     }
   })
+}
+
+const showSetting = ref(false)
+const actions = [
+  { name: '退出登录', color: '#ee0a24' }
+]
+const onSelect = (action: ActionSheetAction) => {
+  if (action.name === '退出登录') {
+    loginStore.clearAll()
+    routerStore.tabPage = 'home'
+    routerStore.pageHistory = []
+  }
 }
 
 // 余额管理

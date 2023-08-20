@@ -1,6 +1,7 @@
 export * from './user/auth'
 export * from './user/user'
 export * from './user/wallet'
+export * from './user/tutor'
 
 export * from './im/im'
 

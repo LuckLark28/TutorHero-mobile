@@ -45,6 +45,21 @@ export interface Tutor {
   timeCreated: string
 }
 
+export interface TutorBasicInfo {
+  id: string
+
+  nickname: string
+  avatar: string
+  gender: string
+  biography: string
+
+  level: string
+
+  highestEducation: TutorEducation
+
+  timeCreated: string
+}
+
 export interface TutorEducation {
   id: string
   tutorId?: string

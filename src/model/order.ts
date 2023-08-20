@@ -1,5 +1,5 @@
 // import type { PricePackageExtraFields, ServiceBasicInfo } from './service'
-import type { UserBaseInfo } from './user'
+import type { TutorBasicInfo, UserBaseInfo } from './user'
 import type { CourseCategory, UniversityBasicInfo } from './university'
 import type { OrderStatusNameEnum } from '@/constants/order'
 
@@ -50,11 +50,12 @@ export interface ServiceRateStatistics {
   averageRate: number
 }
 
-interface CustomOfferCore {
+export interface CustomOffer {
   timeCreated?: number
 
   id?: string
-  serviceGoodsId: string
+  tutorId: string
+  tutorBasicInfo: TutorBasicInfo
   targetUserId: string
 
   demandId?: string
@@ -63,14 +64,33 @@ interface CustomOfferCore {
   price: string
   description: string
   businessType: string
-  // serviceGoodsName: string
 
-  // extraFields?: PricePackageExtraFields
+  extraFields?: PricePackageExtraFields[]
+
   status: string
 }
 
-export type CustomOffer = CustomOfferCore & {
-  // serviceGoodsBasicInfo?: ServiceBasicInfo
+export interface PricePackageExtraFields {
+  // 课程辅导相关的字段
+  lessonCount?: number | string
+  includingPlayback?: boolean | string
+  isFreeAnswer?: boolean | string
+  isCustomize?: boolean | string
+  isExplainQuestion?: boolean | string
+  // 文书申请相关的字段
+  personalStatementCount?: number |string  // ps
+  resumeCount?: number |string // cv
+  recommendLetterCount?: number |string // rl
+  researchProposalCount?: number |string // RP
+  includingDraft?: boolean |string // 是否提供初稿
+  revisionTimes?: number |string // 提供修改次数
+  country?: string[]
+  degree?: string | string[]
+  // 作业辅导相关的字段
+  homeworkCount?: number |string
+  includingOriginal?: boolean |string // 是否提供原稿
+  includingTutorial?: boolean |string // 是否提供讲解
+  // revisionTimes?: number // 提供修改次数, 这个 作业辅导也有
 }
 
 export interface DemandBasicInfo {

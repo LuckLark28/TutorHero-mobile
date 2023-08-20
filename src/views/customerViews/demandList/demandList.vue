@@ -1,5 +1,5 @@
 <template>
-  <div class="nav-page" style="overflow: scroll;">
+  <div class="nav-page">
     <van-sticky>
       <van-nav-bar
         left-text="返回"
@@ -12,7 +12,7 @@
         <van-tab v-for="item in demandStatusList" :key="item.label" :title="item.label" :name="item.label" />
       </van-tabs>
     </van-sticky>
-    <div >
+    <div style="height: calc(100vh - 90px - env(safe-area-inset-bottom)); overflow: scroll; padding-bottom: env(safe-area-inset-bottom);">
       <van-pull-refresh v-model="refreshing" @refresh="onRefresh">
         <van-empty 
           description="没有数据噢，快去发布需求吧！" 
@@ -34,8 +34,8 @@
         </van-list>
       </van-pull-refresh>
     </div>
-    <transition>
-      <demandDetail v-if="routerStore.lastPage === 'demand-detail'" />
+    <transition name="right-to-left">
+      <demandDetail v-if="routerStore.pageHistory.includes('demand-detail')" />
     </transition>
   </div>
 </template>
@@ -97,6 +97,7 @@ const onRefresh = () => {
 const handleShowDemandDeatil = (demand: Demand) => {
   demandManageStore.currentDemandData = demand
   routerStore.pageHistory.push('demand-detail')
+  // demandDetailVisible.value = true
 }
 
 const naviBackgroundColor = '#409eff'
@@ -104,6 +105,8 @@ const routerStore = useRouterStore()
 const handleClickBack = () => {
   routerStore.backToLastPage()
 }
+
+// const demandDetailVisible = ref(false)
 
 </script>
 
