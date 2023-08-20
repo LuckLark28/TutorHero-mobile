@@ -132,15 +132,6 @@
       <demandList v-if="routerStore.pageHistory.includes('demand-list')" />
     </transition>
     <van-action-sheet v-model:show="showSetting" :actions="actions" @select="onSelect" />
-    <!-- <van-popup
-      v-model:show="showSetting"
-      position="bottom"
-      :style="{ height: '30%' }"
-    >
-      <van-cell-group>
-        <van-cell title="退出登录" is-link @click="handleLogout" />
-      </van-cell-group>
-    </van-popup> -->
   </div>
 </template>
 
@@ -169,6 +160,8 @@ const walletStore = useWalletStore()
 
 const demandManageStore = useDemandManageStore()
 const handleOpenDemandPage = (demandStatus: string) => {
+  demandManageStore.demandList = []
+  demandManageStore.pageDTO.pageNum = 0
   demandManageStore.demandStatus = demandStatus
   routerStore.pageHistory.push('demand-list')
 }

@@ -74,12 +74,16 @@
                 <van-text-ellipsis :content="quote.description" rows="2" />
               </van-col>
               <van-col :span="7">
+                <div style="position: absolute; right: 0px;">
+                  <van-tag type="success">{{ quote.status }}</van-tag>
+                </div>
                 <div class="price">
                   ¥<span style="font-size: 20px;">{{ currencyStrFormat(quote.price, '').split('.')[0] }}</span>.<span>{{ currencyStrFormat(quote.price, '').split('.')[1] }}</span>
                 </div>
               </van-col>
             </van-row>
           </div>
+          <van-empty v-if="offerList.length === 0" description="暂无报价" />
         </van-tab>
         <van-tab title="交付记录" name="3">
           <div></div>
@@ -123,9 +127,6 @@ if (routerStore.params['demandId']) {
         const offerData = responseUnwrapper(res)
         if (offerData) {
           offerList.value = offerData
-          offerData.forEach(e => {
-            offerList.value.push(e)
-          })
         }
       })
     }
@@ -137,9 +138,6 @@ if (routerStore.params['demandId']) {
       console.log(offerData);
       
       offerList.value = offerData
-      offerData.forEach(e => {
-        offerList.value.push(e)
-      })
     }
   })
 }
@@ -170,6 +168,7 @@ const activeTab = ref('1')
   }
 }
 .quote-card {
+  position: relative;
   width: 90vw;
   margin: 0 auto;
   background-color: white;
