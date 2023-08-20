@@ -79,3 +79,16 @@ export function customOfferGetSelf(
     }
   })
 }
+
+export function offerGetUserReceived(
+  pageNum: number,
+  pageSize: number
+): Promise<ResponseWrapper<PageWrapper<CustomOffer>>> {
+  return httpRequest.get({
+    url: '/order/custom-offer/user-received',
+    params: {
+      pageNum,
+      pageSize
+    }
+  })
+}

@@ -4,10 +4,10 @@
       @click-left="routerStore.backToLastPage"
       class="nav-bar"
       fixed
-      title="消息"
+      title="我的消息"
     />
     <div class="top-section">
-      <div class="section-card">
+      <div class="section-card" @click="handleClickNewOffers">
         <van-icon name="balance-list-o" size="30" color="#409eff" />
         <div class="section-title">新的报价</div>
       </div>
@@ -65,6 +65,39 @@
     <transition name="right-to-left">
       <chatroom v-if="routerStore.lastPage === 'chatroom'" />
     </transition>
+    <transition name="right-to-left">
+      <div class="nav-page" v-if="routerStore.pageHistory.includes('offer-list')">
+        <van-nav-bar
+          left-text="返回"
+          left-arrow
+          @click-left="routerStore.backToLastPage"
+          class="nav-bar"
+          title="新的报价"
+          fixed
+        />
+        <div class="nav-page__content">
+          <offerListView :offer-list="offerList" @show-detail="handleShowOfferDetail" />
+        </div>
+      </div>
+    </transition>
+    <transition name="right-to-left">
+      <div class="nav-page" v-if="routerStore.pageHistory.includes('delivery-list')">
+        <van-nav-bar
+          left-text="返回"
+          left-arrow
+          @click-left="routerStore.backToLastPage"
+          class="nav-bar"
+          title="新的交付"
+          fixed
+        />
+        <div class="nav-page__content">
+
+        </div>
+      </div>
+    </transition>
+    <transition name="right-to-left">
+      <offerDetail :current-offer-data="currentOfferData!" v-if="routerStore.pageHistory.includes('offer-detail')" />
+    </transition>
   </div>
 </template>
 
@@ -76,17 +109,35 @@ import { storeToRefs } from 'pinia';
 import { responseUnwrapper, stringEllipsis } from '@/utils/common';
 import { tsToFamiliarStr } from '@/utils/timeUtils';
 import chatroom from './chatroom.vue';
-import { userGetUserBasicInfo } from '@/api';
+import { userGetUserBasicInfo, offerGetUserReceived } from '@/api';
 import type { IAReceivedConversation } from '@rongcloud/imlib-next';
-
+import offerListView from '@/views/components/offerList.vue';
+import type { CustomOffer } from '@/model';
+import offerDetail from '@/views/components/offerDetail.vue';
 
 const routerStore = useRouterStore()
 const imStore = useIMStore()
 
 const { conversationList, userIdUserMap, userIdIsOnlineMap } = storeToRefs(imStore)
 
-const handleClickConversation = (index: number, conversation: IAReceivedConversation) => {
+const offerList = ref<CustomOffer[]>([])
+const handleClickNewOffers = () => {
+  offerGetUserReceived(1, 15).then(res => {
+    const data = responseUnwrapper(res)
+    if (data) {
+      offerList.value = data.list
+      routerStore.pageHistory.push('offer-list')
+    }
+  })
+}
 
+const currentOfferData = ref<CustomOffer>()
+const handleShowOfferDetail = (offer: CustomOffer) => {
+  currentOfferData.value = offer
+  routerStore.pageHistory.push('offer-detail')
+}
+
+const handleClickConversation = (index: number, conversation: IAReceivedConversation) => {
   const elements = document.getElementsByClassName('converation-cell')
   for (let i = 0; i < elements.length; i++) {
     const element = elements[i] as HTMLElement;

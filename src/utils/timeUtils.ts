@@ -36,7 +36,7 @@ export function tsToStr(ts: number | string) {
   }
 }
 
-export function tsToFamiliarStr(ts: number | string) {
+export function tsToFamiliarStr(ts: number | string, fullStr = false) {
   if (!ts) return ''
   const currentTs = Date.now() / 1000
   let tmp = Number(ts)
@@ -54,10 +54,14 @@ export function tsToFamiliarStr(ts: number | string) {
     return `${Math.floor(timeDifference / (60 * 60 * 24))}天前`
   } else {
     const date = new Date(tmp * 1000)
-    if (date.getFullYear() === new Date().getFullYear()) {
-      return formatDate(date).substring(5, 10)
+    if (!fullStr) {
+      if (date.getFullYear() === new Date().getFullYear()) {
+        return formatDate(date).substring(5, 10)
+      } else {
+        return formatDate(date).substring(0, 10)
+      }
     } else {
-      return formatDate(date).substring(0, 10)
+      return formatDate(date)
     }
   }
 }

@@ -63,7 +63,13 @@
           <van-icon name="question-o" @click="showToast('服务费是针对银行的转账的手续费以及平台的技术服务费，占订单额的 5%')" />
         </template>
       </van-cell>
-      <van-submit-bar :hidden="routerStore.lastPage !== 'offer-detail'" :price="currency(currentOfferData.price).multiply(currency(1.05)).intValue" button-text="提交订单" @submit="onSubmitOrder" />
+      <van-submit-bar 
+        :hidden="routerStore.lastPage !== 'offer-detail'" 
+        :price="currency(currentOfferData.price).multiply(currency(1.05)).intValue" 
+        button-text="提交订单" 
+        @submit="onSubmitOrder"
+        v-if="currentOfferData.status === '待接受'"
+      />
     </div>
     <transition name="right-to-left">
       <tutorDetail v-if="routerStore.pageHistory.includes('tutor-detail')"  />
@@ -72,7 +78,6 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
 import currency from 'currency.js';
 import { showToast } from 'vant';
 import { currencyStrFormat, currencyFormat, responseUnwrapper } from '@/utils/common';
@@ -80,7 +85,7 @@ import type { PropType } from 'vue';
 import type { CustomOffer } from '@/model';
 import { renderPriceExtraFields } from '@/utils/offer';
 import { useRouterStore } from '@/stores/routerStore';
-import tutorDetail from '../tutorList/tutorDetail.vue';
+import tutorDetail from '@/views/customerViews/tutorList/tutorDetail.vue';
 import { useTutorProfileStore } from '@/stores/tutorProfile';
 import { tutorGetProfile } from '@/api'
 

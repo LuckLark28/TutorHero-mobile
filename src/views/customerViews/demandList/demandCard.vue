@@ -40,9 +40,8 @@ import { getFileType } from '@/utils/file';
 import { mapFileTypeToDefaultIcon } from '@/utils/file';
 import { tsToStr } from '@/utils/timeUtils';
 import type { PropType } from 'vue';
-import { ref } from 'vue';
 
-const props = defineProps({
+defineProps({
   demand: {
     type: Object as PropType<Demand>,
     required: true
