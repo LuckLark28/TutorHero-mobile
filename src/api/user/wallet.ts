@@ -87,3 +87,22 @@ export function couponGetSelfCoupons(
     }
   })
 }
+
+export function couponExchangeCouponByCode(couponCode: string): Promise<ResponseWrapper<string>> {
+  return httpRequest.post({
+    url: '/payment/coupon/coupon-code',
+    params: {
+      couponCode
+    }
+  })
+}
+
+export function couponTutorUseCoupon(couponUserMapId: string, paymentId: string): Promise<ResponseWrapper<string>> {
+  return httpRequest.post({
+    url: '/payment/coupon/tutor-use-coupon',
+    params: {
+      couponUserMapId,
+      paymentId
+    }
+  })
+}

@@ -1,8 +1,7 @@
 import { defineStore } from 'pinia'
-import { walletGetBalance, orderGetProgressPossibleImcome, couponGetSelfCoupons } from '@/api'
-import { currencyFormat, currencyStrFormat, responseUnwrapper } from '@/utils/common'
+import { walletGetBalance, couponGetSelfCoupons } from '@/api'
+import { currencyFormat, responseUnwrapper } from '@/utils/common'
 import type { WalletAccount, CouponUserMap } from '@/model'
-import type { PaymentQueryDTO } from '@/api/user/dto'
 import currency from 'currency.js'
 
 export const useWalletStore = defineStore({
@@ -40,5 +39,12 @@ export const useWalletStore = defineStore({
         this.couponList = couponData
       }
     },
+    async loadCouponList() {
+      const res = await couponGetSelfCoupons('可使用')
+      const data = responseUnwrapper(res)
+      if (data) {
+        this.couponList = data
+      }
+    }
   }
 })

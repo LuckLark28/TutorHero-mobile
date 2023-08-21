@@ -107,6 +107,18 @@
       </van-button>
     </van-popup>
     <van-popup v-model:show="couponListVisible" position="bottom" round :style="{ height: '80vh', overflow: 'scroll', padding: '20px 32px' }">
+      <van-field placeholder="输入优惠券兑换码" name="code" v-model="couponExchangeCode">
+        <template #button>
+          <van-button size="small" type="primary" plain style="width: 60px;" @click="handleExchangeCoupon">兑换</van-button>
+        </template>
+      </van-field>
+      <van-divider />
+      <div class="coupon-card" v-for="(coupon, index) in walletStore.couponList" :key="index">
+        <h3>{{ coupon.coupon.name }}</h3>
+        <van-divider />
+        <p>{{ coupon.coupon.description }}</p>
+        <van-tag type="primary" size="large" plain>有效期至：{{ tsToStr(coupon.timeExpired) }}</van-tag>
+      </div>
       <van-empty
         :image="getAssetsFile('static/empty-image.png')"
         image-size="80"
@@ -165,7 +177,7 @@ import { useLoginStore } from '@/stores/loginStore';
 import { storeToRefs } from 'pinia';
 import { showSuccessToast, type ActionSheetAction, type UploaderFileListItem, showToast, showFailToast } from 'vant';
 import { useWalletStore } from '@/stores/walletStore'
-import { userUpdateSelfBasicInfo, walletWithdraw } from '@/api';
+import { userUpdateSelfBasicInfo, walletWithdraw, couponExchangeCouponByCode } from '@/api';
 import { currencyFormat, responseUnwrapper } from '@/utils/common';
 import { useDemandManageStore } from '@/stores/demandStore';
 import { getAssetsFile } from '@/utils/file';
@@ -176,6 +188,7 @@ import travellerAndVisa from './travellerAndVisa.vue';
 import demandList from '../demandList/demandList.vue';
 import { useRouterStore } from '@/stores/routerStore';
 import { demandStatusList } from '@/constants/demand'
+import { tsToStr } from '@/utils/timeUtils';
 
 const loginStore = useLoginStore()
 const { userInfo } = storeToRefs(loginStore)
@@ -285,6 +298,19 @@ const handleWithdraw = () => {
   })
 }
 
+const couponExchangeCode = ref('')
+const handleExchangeCoupon = () => {
+  console.log(couponExchangeCode.value);
+  couponExchangeCouponByCode(couponExchangeCode.value).then((res) => {
+    const data = responseUnwrapper(res)
+    if (data) {
+      showSuccessToast('兑换成功')
+      walletStore.loadCouponList()
+      couponExchangeCode.value = ''
+    }
+  })
+}
+
 </script>
 
 <style scoped lang="less">
@@ -346,6 +372,28 @@ const handleWithdraw = () => {
   }
   p {
     margin: 5px 0 0;
+  }
+}
+
+.coupon-card {
+  margin: 10px 0;
+  padding: 10px;
+  border-radius: 10px;
+  box-shadow: 1px 1px 2px 1px #ccc;
+  background-color: white;
+  text-align: center;
+  
+  h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 500;
+  }
+  p {
+    // margin: 5px 0 0;
+    font-size: 14px;
+    color: var(--el-text-color-secondary);
+    text-align: left;
+    padding: 0 20px;
   }
 }
 

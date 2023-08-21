@@ -27,4 +27,5 @@ export interface CouponUserMap {
   timeUsed?: string
   orderId?: string
   couponType: CouponTypeNameEnum
+  timeCreated: string
 }

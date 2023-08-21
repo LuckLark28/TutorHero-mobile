@@ -63,6 +63,7 @@
           <van-icon name="question-o" @click="showToast('服务费是针对银行的转账的手续费以及平台的技术服务费，占订单额的 5%')" />
         </template>
       </van-cell>
+      <van-cell title="优惠券" value="2 张可用" is-link />
       <van-submit-bar 
         :hidden="routerStore.lastPage !== 'offer-detail'" 
         :price="currency(offerData.price).multiply(currency(1.05)).intValue" 
@@ -74,12 +75,20 @@
     <transition name="right-to-left">
       <tutorDetail v-if="routerStore.pageHistory.includes('tutor-detail')"  />
     </transition>
+    <van-popup
+      v-model:show="showCouponList"
+      round
+      position="bottom"
+      style="height: 90%; padding-top: 4px;"
+    >
+    </van-popup>
   </div>
 </template>
 
 <script setup lang="ts">
+import { ref } from 'vue'
 import currency from 'currency.js';
-import { showToast } from 'vant';
+import { showToast, type CouponInfo } from 'vant';
 import { currencyStrFormat, currencyFormat, responseUnwrapper } from '@/utils/common';
 import type { PropType } from 'vue';
 import type { CustomOffer } from '@/model';
@@ -88,8 +97,23 @@ import { useRouterStore } from '@/stores/routerStore';
 import tutorDetail from '@/views/customerViews/tutorList/tutorDetail.vue';
 import { useTutorProfileStore } from '@/stores/tutorProfile';
 import { tutorGetProfile } from '@/api'
+import { useWalletStore } from '@/stores/walletStore';
 
 const routerStore = useRouterStore()
+const walletStore = useWalletStore()
+
+const couponList = ref<CouponInfo[]>(walletStore.couponList.map(e => {
+  return {
+    id: e.id,
+    name: e.coupon.name,
+    condition: '无门槛',
+    startAt: Number(e.timeCreated),
+    endAt: Number(e.timeExpired),
+    description: e.coupon.description,
+    value: e.coupon.rate!,
+    unitDesc: '折'
+  }
+}))
 
 const props = defineProps({
   offerData: {
@@ -114,6 +138,9 @@ tutorGetProfile(props.offerData.tutorBasicInfo.id).then(res => {
 const handleShowTutorProfile = () => {
   routerStore.pageHistory.push('tutor-detail')
 }
+
+const chosenCoupon = ref()
+const showCouponList = ref(false)
 
 const onSubmitOrder = () => {
 
