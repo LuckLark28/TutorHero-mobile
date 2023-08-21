@@ -175,7 +175,7 @@
 import { ref } from 'vue';
 import { useLoginStore } from '@/stores/loginStore';
 import { storeToRefs } from 'pinia';
-import { showSuccessToast, type ActionSheetAction, type UploaderFileListItem, showToast, showFailToast } from 'vant';
+import { showSuccessToast, type ActionSheetAction, type UploaderFileListItem, showFailToast } from 'vant';
 import { useWalletStore } from '@/stores/walletStore'
 import { userUpdateSelfBasicInfo, walletWithdraw, couponExchangeCouponByCode } from '@/api';
 import { currencyFormat, responseUnwrapper } from '@/utils/common';

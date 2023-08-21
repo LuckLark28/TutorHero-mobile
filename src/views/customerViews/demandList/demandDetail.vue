@@ -62,7 +62,7 @@
           </div>
         </van-tab>
         <van-tab title="报价列表" name="2">
-          <offerListView :offer-list="offerList" @show-detail="handleShowOfferDetail" />
+          <offerListView :offer-list="offerList" />
         </van-tab>
         <van-tab title="交付记录" name="3">
           <div></div>
@@ -70,7 +70,7 @@
       </van-tabs>
     </div>
     <transition name="right-to-left">
-      <offerDetailView :offer-data="currentOfferData!" v-if="routerStore.pageHistory.includes('offer-detail') && currentOfferData" />
+      <offerDetailView v-if="routerStore.pageHistory.includes('offer-detail')" />
     </transition>
   </div>
 </template>
@@ -117,12 +117,6 @@ if (routerStore.params['demandId']) {
       offerList.value = offerData
     }
   })
-}
-
-const currentOfferData = ref<CustomOffer>()
-const handleShowOfferDetail = (offer: CustomOffer) => {
-  currentOfferData.value = offer
-  routerStore.pageHistory.push('offer-detail')
 }
 
 const activeTab = ref('1')

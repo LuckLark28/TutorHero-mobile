@@ -81,7 +81,7 @@
           fixed
         />
         <div class="nav-page__content">
-          <offerListView :offer-list="offerList" @show-detail="handleShowOfferDetail" />
+          <offerListView :offer-list="offerList" />
         </div>
       </div>
     </transition>
@@ -101,7 +101,7 @@
       </div>
     </transition>
     <transition name="right-to-left">
-      <offerDetail :offer-data="currentOfferData" v-if="routerStore.pageHistory.includes('offer-detail') && currentOfferData" />
+      <offerDetail v-if="routerStore.pageHistory.includes('offer-detail')" />
     </transition>
   </div>
 </template>
@@ -135,12 +135,6 @@ const handleClickNewOffers = () => {
       routerStore.pageHistory.push('offer-list')
     }
   })
-}
-
-const currentOfferData = ref<CustomOffer>()
-const handleShowOfferDetail = (offer: CustomOffer) => {
-  currentOfferData.value = offer
-  routerStore.pageHistory.push('offer-detail')
 }
 
 const handleClickConversation = (index: number, conversation: IAReceivedConversation) => {

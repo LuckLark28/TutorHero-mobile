@@ -31,6 +31,8 @@ import type { CustomOffer } from '@/model';
 import { currencyStrFormat } from '@/utils/common';
 import { tsToFamiliarStr } from '@/utils/timeUtils';
 import type { TagType } from 'vant';
+import { usePaymentStore } from '@/stores/payment';
+import { useRouterStore } from '@/stores/routerStore';
 
 defineProps({
   offerList: {
@@ -39,10 +41,11 @@ defineProps({
   }
 })
 
-const emits = defineEmits(['showDetail'])
-
+const paymentStore = usePaymentStore()
+const routerStore = useRouterStore()
 const handleClickQuote = (quote: CustomOffer) => {
-  emits('showDetail', quote)
+  paymentStore.setCustomOffer(quote)
+  routerStore.pageHistory.push('offer-detail')
 }
 
 const mapTagType = (status: string): TagType => {
