@@ -97,18 +97,16 @@
         </div>
       </van-form>
     </van-popup>
-    <van-popup v-model:show="balanceDialogVisible" round :style="{ padding: '10px 32px 20px' }">
-      <div style="display: flex; justify-content: space-between;">
-        <h3>钱包余额: {{ currencyFormat(walletStore.balanceCurrency) }}</h3>
-      </div>
-      <van-button round block type="primary" @click="balanceDialogVisible = false">
+    <van-popup v-model:show="balanceDialogVisible" round :style="{ padding: '10px 32px 20px', textAlign: 'center' }">
+      <h3>钱包余额: {{ currencyFormat(walletStore.balanceCurrency) }}</h3>
+      <van-button round block type="primary" @click="balanceDialogVisible = false; topUpVisible = true">
         充值
       </van-button>
-      <van-button round block type="warning" @click="balanceDialogVisible = false" style="margin-top: 10px;">
+      <van-button round block type="warning" @click="balanceDialogVisible = false; withdrawVisible = true" style="margin-top: 10px;">
         提现
       </van-button>
     </van-popup>
-    <van-popup v-model:show="couponListVisible" round :style="{ maxHeight: '400px', overflow: 'scroll', padding: '20px 32px' }">
+    <van-popup v-model:show="couponListVisible" position="bottom" round :style="{ height: '80vh', overflow: 'scroll', padding: '20px 32px' }">
       <van-empty
         :image="getAssetsFile('static/empty-image.png')"
         image-size="80"
@@ -128,6 +126,32 @@
     <van-popup v-model:show="travelVisible" position="bottom" :style="{height: '90%', padding: '20px'}" round>
       <travellerAndVisa />
     </van-popup>
+    <van-popup v-model:show="topUpVisible" round :style="{ padding: '10px 32px 20px', textAlign: 'center' }">
+      <h3>钱包余额: {{ currencyFormat(walletStore.balanceCurrency) }}</h3>
+      <van-form>
+        <van-cell-group>
+          <van-field type="number" size="large" label="充值金额" v-model="topUpValue" />
+        </van-cell-group>
+        <div style="margin: 16px;">
+          <van-button round block type="primary" native-type="submit" @click="handleTopUp">
+            提交
+          </van-button>
+        </div>
+      </van-form>
+    </van-popup>
+    <van-popup v-model:show="withdrawVisible" round :style="{ padding: '10px 32px 20px', textAlign: 'center' }">
+      <h3>钱包余额: {{ currencyFormat(walletStore.balanceCurrency) }}</h3>
+      <van-form>
+        <van-cell-group>
+          <van-field type="number" size="large" label="提现金额" v-model="withdrawValue" />
+        </van-cell-group>
+        <div style="margin: 16px;">
+          <van-button round block type="primary" native-type="submit" @click="handleWithdraw">
+            提交
+          </van-button>
+        </div>
+      </van-form>
+    </van-popup>
     <transition name="right-to-left">
       <demandList v-if="routerStore.pageHistory.includes('demand-list')" />
     </transition>
@@ -139,9 +163,9 @@
 import { ref } from 'vue';
 import { useLoginStore } from '@/stores/loginStore';
 import { storeToRefs } from 'pinia';
-import { showSuccessToast, type ActionSheetAction, type UploaderFileListItem } from 'vant';
+import { showSuccessToast, type ActionSheetAction, type UploaderFileListItem, showToast, showFailToast } from 'vant';
 import { useWalletStore } from '@/stores/walletStore'
-import { userUpdateSelfBasicInfo } from '@/api';
+import { userUpdateSelfBasicInfo, walletWithdraw } from '@/api';
 import { currencyFormat, responseUnwrapper } from '@/utils/common';
 import { useDemandManageStore } from '@/stores/demandStore';
 import { getAssetsFile } from '@/utils/file';
@@ -157,6 +181,7 @@ const loginStore = useLoginStore()
 const { userInfo } = storeToRefs(loginStore)
 
 const walletStore = useWalletStore()
+walletStore.loadBalance()
 
 const demandManageStore = useDemandManageStore()
 const handleOpenDemandPage = (demandStatus: string) => {
@@ -230,6 +255,35 @@ const applicationVisible = ref(false)
 
 // 旅游/签证
 const travelVisible = ref(false)
+
+const topUpVisible = ref(false)
+const topUpValue = ref('')
+const handleTopUp = () => {
+  console.log(topUpValue.value);
+}
+
+const withdrawVisible = ref(false)
+const withdrawValue = ref('')
+const handleWithdraw = () => {
+  // 金额的正则
+  if (Number(withdrawValue.value) < 10) {
+    showFailToast('提现金额不能小于10元')
+    return
+  } else if (Number(withdrawValue.value) > 20000) {
+    showFailToast('提现金额不能大于20000元')
+    return
+  }
+  // 新建 top up payment
+  walletWithdraw(withdrawValue.value).then((res) => {
+    const data = responseUnwrapper(res)
+    if (data) {
+      showSuccessToast({
+        message: '提现成功! 提现 24 小时内到账!',
+        type: 'success'
+      })
+    }
+  })
+}
 
 </script>
 

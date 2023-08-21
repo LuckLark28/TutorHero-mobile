@@ -70,7 +70,7 @@
       </van-tabs>
     </div>
     <transition name="right-to-left">
-      <offerDetail :current-offer-data="currentOfferData!" v-if="routerStore.pageHistory.includes('offer-detail')" />
+      <offerDetailView :offer-data="currentOfferData!" v-if="routerStore.pageHistory.includes('offer-detail') && currentOfferData" />
     </transition>
   </div>
 </template>
@@ -87,7 +87,7 @@ import { badgetStrMap } from '@/constants/demand'
 import { tsToStr } from '@/utils/timeUtils';
 import type { CustomOffer } from '@/model';
 import offerListView from '@/views/components/offerList.vue';
-import offerDetail from '@/views/components/offerDetail.vue';
+import offerDetailView from '@/views/components/offerDetail.vue';
 
 const demandManageStore = useDemandManageStore()
 const { currentDemandData } = storeToRefs(demandManageStore)

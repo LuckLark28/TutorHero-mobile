@@ -8,7 +8,7 @@
       class="nav-bar"
       fixed
     />
-    <div v-if="currentOfferData" class="nav-page__content">
+    <div v-if="offerData" class="nav-page__content">
       <van-notice-bar
         left-icon="volume-o"
         text="提交订单前，记得和 Tutor 聊一下（点击头像）噢！"
@@ -17,18 +17,18 @@
         <van-row>
           <van-col :span="5">
             <div>
-              <van-image fit="cover" :src="currentOfferData.tutorBasicInfo.avatar" width="70" height="70" radius="10px" />
+              <van-image fit="cover" :src="offerData.tutorBasicInfo.avatar" width="70" height="70" radius="10px" />
             </div>
           </van-col>
           <van-col :span="18" :offset="0">
             <h3 style="color: black;">
-              {{ currentOfferData.tutorBasicInfo.nickname }}
-              <van-tag plain type="primary">{{ currentOfferData.tutorBasicInfo.level }}</van-tag>
+              {{ offerData.tutorBasicInfo.nickname }}
+              <van-tag plain type="primary">{{ offerData.tutorBasicInfo.level }}</van-tag>
             </h3>
             <div class="education-info">
-              {{ currentOfferData.tutorBasicInfo.highestEducation.universityBasicInfo.chineseName }}
+              {{ offerData.tutorBasicInfo.highestEducation.universityBasicInfo.chineseName }}
               -
-              {{ currentOfferData.tutorBasicInfo.highestEducation.degree }}
+              {{ offerData.tutorBasicInfo.highestEducation.degree }}
               <van-tag type="warning" plain>已认证</van-tag>
             </div>
             <van-space style="margin-top: 5px;">
@@ -44,10 +44,10 @@
         </van-row>
       </div>
       <div class="offer-detail">
-        <van-text-ellipsis :content="currentOfferData.description" rows="3" expand-text="展开" collapse-text="收起" style="font-size: 14px;" />
+        <van-text-ellipsis :content="offerData.description" rows="3" expand-text="展开" collapse-text="收起" style="font-size: 14px;" />
         <div style="display: flex; flex-wrap: wrap; justify-content: left; margin-top: 5px;">
           <van-tag
-            v-for="(tag, index) in renderExtraFields!(currentOfferData.extraFields!, ['country', 'degree', 'lessonCount', 'homeworkCount'])"
+            v-for="(tag, index) in renderExtraFields!(offerData.extraFields!, ['country', 'degree', 'lessonCount', 'homeworkCount'])"
             :key="index"
             style="margin: 5px 4px 5px 0"
             type="primary"
@@ -56,8 +56,8 @@
           </van-tag>
         </div>
       </div>
-      <van-cell title="价格" :value="currencyStrFormat(currentOfferData.price)" />
-      <van-cell :value="currencyFormat(currency(currentOfferData.price).multiply(currency(.05)))">
+      <van-cell title="价格" :value="currencyStrFormat(offerData.price)" />
+      <van-cell :value="currencyFormat(currency(offerData.price).multiply(currency(.05)))">
         <template #title>
           <span class="custom-title">服务费</span>
           <van-icon name="question-o" @click="showToast('服务费是针对银行的转账的手续费以及平台的技术服务费，占订单额的 5%')" />
@@ -65,10 +65,10 @@
       </van-cell>
       <van-submit-bar 
         :hidden="routerStore.lastPage !== 'offer-detail'" 
-        :price="currency(currentOfferData.price).multiply(currency(1.05)).intValue" 
+        :price="currency(offerData.price).multiply(currency(1.05)).intValue" 
         button-text="提交订单" 
         @submit="onSubmitOrder"
-        v-if="currentOfferData.status === '待接受'"
+        v-if="offerData.status === '待接受'"
       />
     </div>
     <transition name="right-to-left">
@@ -92,20 +92,20 @@ import { tutorGetProfile } from '@/api'
 const routerStore = useRouterStore()
 
 const props = defineProps({
-  currentOfferData: {
+  offerData: {
     type: Object as PropType<CustomOffer>,
     required: true
   }
 })
 
 // eslint-disable-next-line vue/no-setup-props-destructure
-const renderExtraFields: Function | undefined = renderPriceExtraFields(props.currentOfferData.businessType)
+const renderExtraFields: Function = renderPriceExtraFields(props.offerData.businessType)
 
 // const activeNames = 
 
 const tutorProfileStore = useTutorProfileStore()
 // eslint-disable-next-line vue/no-setup-props-destructure
-tutorGetProfile(props.currentOfferData.tutorBasicInfo.id).then(res => {
+tutorGetProfile(props.offerData.tutorBasicInfo.id).then(res => {
   const data = responseUnwrapper(res)
   if (data) {
     tutorProfileStore.setTutorProfile(data)

@@ -101,7 +101,7 @@
       </div>
     </transition>
     <transition name="right-to-left">
-      <offerDetail :current-offer-data="currentOfferData!" v-if="routerStore.pageHistory.includes('offer-detail')" />
+      <offerDetail :offer-data="currentOfferData" v-if="routerStore.pageHistory.includes('offer-detail') && currentOfferData" />
     </transition>
   </div>
 </template>
