@@ -47,10 +47,11 @@ import { onMounted } from 'vue';
 import publishDemand from '@/views/customerViews/publishDemand/publishDemand.vue';
 import { useIMStore } from './stores/imStore';
 import * as RongIMLib from '@rongcloud/imlib-next'
-import { imGetOnlineStatus, userGetPublicInfos } from './api';
+import { imGetOnlineStatus, userGetPublicInfos, offerGetUnreadCount } from './api';
 import { responseUnwrapper } from './utils/common';
 import type { UserBaseInfo } from './model';
 import { useDemandManageStore } from './stores/demandStore';
+
 
 const loginStore = useLoginStore()
 const routerStore = useRouterStore()
@@ -145,6 +146,14 @@ const getOnlineStatus = () => {
 const interval = setInterval(() => {
   getOnlineStatus()
 }, 60000)
+
+// 新的报价的 badge 数量
+offerGetUnreadCount().then(res => {
+  const data = responseUnwrapper(res)
+  if (data) {
+    imStore.unreadOfferCount = Number(data)
+  }
+})
 
 </script>
 

@@ -69,6 +69,38 @@
         :is-link="selectedCoupon === undefined"
         @click="showCouponList = true"
       />
+      <div class="demand-detail" v-if="demandDetail">
+        <van-divider>需求描述</van-divider>
+        <van-text-ellipsis
+          rows="3"
+          :content="demandDetail.description"
+          expand-text="展开"
+          collapse-text="收起"
+        />
+        <van-divider>相关附件</van-divider>
+        <template v-for="(image, index) in demandDetail.fileUrls" :key="index">
+          <van-image
+            v-if="getFileType(image) === 'image'"
+            :src="image"
+            fit="cover"
+            width="65"
+            height="65"
+          />
+          <van-image
+            v-else
+            :src="mapFileTypeToDefaultIcon(getFileType(image))"
+            fit="cover"
+            width="65"
+            height="65"
+          />
+        </template>
+        <van-empty
+          :image="getAssetsFile('static/empty-image.png')" 
+          image-size="80" 
+          description="没有其他附件" 
+          v-if="demandDetail.fileUrls.length === 0" style="padding: 0;"
+        />
+      </div>
       <van-submit-bar 
         :hidden="routerStore.lastPage !== 'offer-detail'" 
         :price="paymentStore.customerViewPrice.intValue" 
@@ -114,15 +146,15 @@ import { ref } from 'vue'
 import currency from 'currency.js';
 import { showToast } from 'vant';
 import { currencyStrFormat, currencyFormat, responseUnwrapper } from '@/utils/common';
-import type { CouponUserMap } from '@/model';
+import type { CouponUserMap, Demand } from '@/model';
 import { renderPriceExtraFields } from '@/utils/offer';
 import { useRouterStore } from '@/stores/routerStore';
 import tutorDetail from '@/views/customerViews/tutorList/tutorDetail.vue';
 import { useTutorProfileStore } from '@/stores/tutorProfile';
-import { tutorGetProfile } from '@/api'
+import { demandGetDemand, tutorGetProfile } from '@/api'
 import { useWalletStore } from '@/stores/walletStore';
 import { tsToStr } from '@/utils/timeUtils';
-import { getAssetsFile } from '@/utils/file';
+import { getAssetsFile, getFileType, mapFileTypeToDefaultIcon } from '@/utils/file';
 import { usePaymentStore } from '@/stores/payment';
 import { storeToRefs } from 'pinia';
 import { computed } from 'vue';
@@ -133,11 +165,9 @@ const paymentStore = usePaymentStore()
 
 const { offerData, selectedCoupon } = storeToRefs(paymentStore)
 
-// eslint-disable-next-line vue/no-setup-props-destructure
 const renderExtraFields: Function = renderPriceExtraFields(offerData.value.businessType)
 
 const tutorProfileStore = useTutorProfileStore()
-// eslint-disable-next-line vue/no-setup-props-destructure
 tutorGetProfile(offerData.value.tutorBasicInfo.id).then(res => {
   const data = responseUnwrapper(res)
   if (data) {
@@ -147,6 +177,14 @@ tutorGetProfile(offerData.value.tutorBasicInfo.id).then(res => {
 const handleShowTutorProfile = () => {
   routerStore.pageHistory.push('tutor-detail')
 }
+
+const demandDetail = ref<Demand>()
+demandGetDemand(offerData.value.demandId!).then(res => {
+  const data = responseUnwrapper(res)
+  if (data) {
+    demandDetail.value = data
+  }
+})
 
 const showCouponList = ref(false)
 
@@ -170,6 +208,17 @@ const onSubmitOrder = () => {
 </script>
 
 <style scoped lang="less">
+.demand-detail {
+  width: 90vw;
+  margin: 0 auto;
+  background-color: white;
+  padding: 1vw 3vw 3vw;
+  border-radius: 15px;
+  margin-top: 20px;
+  p {
+    margin: 0;
+  }
+}
 .tutor-info {
   padding: 10px;
   .education-info {

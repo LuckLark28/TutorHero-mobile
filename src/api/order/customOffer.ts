@@ -80,6 +80,10 @@ export function customOfferGetSelf(
   })
 }
 
+/**
+ * 拿到用户收到的所有的offer信息
+ * 在聊天室的页面会用到
+ */
 export function offerGetUserReceived(
   pageNum: number,
   pageSize: number
@@ -90,5 +94,11 @@ export function offerGetUserReceived(
       pageNum,
       pageSize
     }
+  })
+}
+
+export function offerGetUnreadCount(): Promise<ResponseWrapper<string>> {
+  return httpRequest.get({
+    url: '/order/custom-offer/unread-offer-count'
   })
 }

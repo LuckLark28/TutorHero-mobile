@@ -8,7 +8,7 @@
     />
     <div class="top-section">
       <div class="section-card" @click="handleClickNewOffers">
-        <van-badge :show-zero="false" :content="1">
+        <van-badge :show-zero="false" :content="imStore.unreadOfferCount">
           <van-icon name="balance-list-o" size="30" color="#409eff" />
         </van-badge>
         <div class="section-title">新的报价</div>
