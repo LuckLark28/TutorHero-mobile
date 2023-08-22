@@ -93,3 +93,9 @@ export interface TokenInfo {
   refreshToken: string
   expiresIn: number
 }
+
+export interface UserLastLoginStatus {
+  lastLoginTime: string
+  country: string
+  timezoneOffset: number
+}

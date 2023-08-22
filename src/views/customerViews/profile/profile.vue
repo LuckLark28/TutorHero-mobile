@@ -7,7 +7,7 @@
         </van-col>
         <van-col :span="18">
           <h2 class="nickname">{{ userInfo.nickname }}</h2>
-          <p class="ip-info">IP 属地：中国</p>
+          <p class="ip-info">IP 属地：{{ loginStatus?.country }}</p>
           <div style="display: flex; justify-content: right;">
             <van-button type="default" round style="height: 30px; margin-right: 10px; padding: 0 10px;" @click="handleEditProfile">编辑资料</van-button>
             <van-button round style="height: 30px; width: 30px;" @click="showSetting = true">
@@ -177,7 +177,7 @@ import { useLoginStore } from '@/stores/loginStore';
 import { storeToRefs } from 'pinia';
 import { showSuccessToast, type ActionSheetAction, type UploaderFileListItem, showFailToast } from 'vant';
 import { useWalletStore } from '@/stores/walletStore'
-import { userUpdateSelfBasicInfo, walletWithdraw, couponExchangeCouponByCode } from '@/api';
+import { userUpdateSelfBasicInfo, walletWithdraw, couponExchangeCouponByCode, imGetLastLogin } from '@/api';
 import { currencyFormat, responseUnwrapper } from '@/utils/common';
 import { useDemandManageStore } from '@/stores/demandStore';
 import { getAssetsFile } from '@/utils/file';
@@ -189,6 +189,7 @@ import demandList from '../demandList/demandList.vue';
 import { useRouterStore } from '@/stores/routerStore';
 import { demandStatusList } from '@/constants/demand'
 import { tsToStr } from '@/utils/timeUtils';
+import type { UserLastLoginStatus } from '@/model';
 
 const loginStore = useLoginStore()
 const { userInfo } = storeToRefs(loginStore)
@@ -310,6 +311,14 @@ const handleExchangeCoupon = () => {
     }
   })
 }
+
+const loginStatus = ref<UserLastLoginStatus>()
+imGetLastLogin(userInfo.value.id).then(res => {
+  const data = responseUnwrapper(res)
+  if (data) {
+    loginStatus.value = data
+  }
+})
 
 </script>
 

@@ -1,4 +1,4 @@
-import type { ResponseWrapper, 
+import type { ResponseWrapper, UserLastLoginStatus, 
   // UserLastLoginStatus
  } from '@/model'
 import { HTTPRequest } from '../request'
@@ -55,11 +55,11 @@ export function imUpdateLastLogin(): Promise<ResponseWrapper<string>> {
  * @param userId 对应用户的 id
  * @returns
  */
-// export function imGetLastLogin(userId: string): Promise<ResponseWrapper<UserLastLoginStatus>> {
-//   return httpRequest.get({
-//     url: '/business/im/ua/last-login',
-//     params: {
-//       userId
-//     }
-//   })
-// }
+export function imGetLastLogin(userId: string): Promise<ResponseWrapper<UserLastLoginStatus>> {
+  return httpRequest.get({
+    url: '/business/im/ua/last-login',
+    params: {
+      userId
+    }
+  })
+}
