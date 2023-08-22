@@ -41,10 +41,10 @@
       </div>
     </div> -->
     <div ref="roll" class="roll-panel">
-      <div v-for="item in listData" :key="item.name">
+      <div v-for="item in listData" :key="item.content">
         <van-notice-bar
           :scrollable="false"
-          :text="item.name"
+          :text="item.content"
           :background="item.backgroundColor"
           :color="item.color"
           style="margin: 10px 0; border-radius: 5px;"
@@ -78,6 +78,7 @@ import textButton from '@/components/textButton.vue';
 import { type PickerOption } from 'vant';
 import { useLoginStore } from '@/stores/loginStore'
 import { useRouterStore } from '@/stores/routerStore';
+import { demandGetDemandLog } from '@/api'
 
 const loginStore = useLoginStore()
 
@@ -96,7 +97,7 @@ const onSelectShare = (option: PickerOption) => {
 };
 
 // ============== 滚动的消息板块 ===========================
-import { reactive, onBeforeUnmount, onUnmounted, onMounted, nextTick } from 'vue'
+import { onBeforeUnmount, onUnmounted, nextTick } from 'vue'
 import { userGetUserCount, userGetUserNumber } from '@/api';
 import { responseUnwrapper } from '@/utils/common';
 //定时器初始化
@@ -104,33 +105,27 @@ let timer: any = ref(null)
 //ref绑定初始化
 let roll: any = ref(null)
 //列表数据初始化
-const listData = reactive<{
-  name: string
+const listData = ref<{
+  content: string
   backgroundColor: string
   color: string
 }[]>([])
 
-for (let index = 0; index < 100; index++) {
-  if (index % 3 === 0) {
-    listData.push({ 
-      name: 'xxx 发布了【心理学】的【作业辅导】需求',
-      backgroundColor: '#c6e2ff',
-      color: '#409eff'
+demandGetDemandLog().then(res => {
+  const data = responseUnwrapper(res)
+  if (data) {
+    listData.value = data.map(e => {
+      return {
+        content: e.content,
+        backgroundColor: e.type === 0 ? '#c6e2ff' : e.type === 1 ? '#d1edc4' : '#fde2e2',
+        color: e.type === 0 ? '#409eff' : e.type === 1 ? '#67c23a' : '#f56c6c'
+      }
     })
-  } else if (index % 3 === 1) {
-    listData.push({
-      name: 'xxx 成功交付【心理学】的【课程辅导】',
-      backgroundColor: '#d1edc4',
-      color: '#67c23a'
-    })
-  } else if (index % 3 === 2) {
-    listData.push({
-      name: 'xxx 已经匹配到 tutor，成绩有保障啦～',
-      backgroundColor: '#fde2e2',
-      color: '#f56c6c'
+    nextTick(() => {
+      start()
     })
   }
-}
+})
 
 //等同于vue2中的beforeDestroy
 onBeforeUnmount(() => {
@@ -176,21 +171,6 @@ function MarqueeTest() {
   }
 }
 
-onMounted(() => {
-  //启动定时器
-  start()
-
-  //注
-  //示例中 listData 写的静态数据 可以直接调用start()
-  //如果是接口获取 listData 列表时 需在 nextTick 中调用 start()；否则，
-  //进入页面不会滚动 必须鼠标移入移出才会滚动
-  //用nextTick 的原因是 需要等dom元素加载完毕后 再执行方法
-
-  nextTick(() => {
-    start()
-  })
-})
-
 const userCount = ref(0)
 setTimeout(() => {
   if (loginStore.userInfo.id !== '') {
@@ -234,9 +214,6 @@ const handleLogin = () => {
 
 <style scoped lang="less">
 .topper-bg {
-  // position: absolute;
-  // top: 0;
-  // background-color: var(--el-color-primary);
   background-size: cover;
   background-image: url('/src/assets/static/topper-bg.jpg');
   width: 100vw;

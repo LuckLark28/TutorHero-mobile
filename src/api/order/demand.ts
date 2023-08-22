@@ -60,3 +60,15 @@ export function demandPublishDemand(demandId: string): Promise<ResponseWrapper<b
     }
   })
 }
+
+/**
+ * 首页，需求活动的滚动列表
+ */
+export function demandGetDemandLog(): Promise<ResponseWrapper<{
+  content: string,
+  type: 0 | 1 | 2
+}[]>> {
+  return httpRequest.get({
+    url: '/order/demand/ua/app-demand-log-list'
+  })
+}
