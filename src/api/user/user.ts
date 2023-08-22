@@ -148,3 +148,21 @@ export function userAddUserAction(userActionDTO: UserActionDTO): Promise<Respons
     data: userActionDTO
   })
 }
+
+/**
+ * 获取当前用户的注册数量
+ */
+export function userGetUserCount(): Promise<ResponseWrapper<number>> {
+  return httpRequest.get({
+    url: '/user/ua/action/user-count'
+  })
+}
+
+/**
+ * 获得用户是第几个注册用户
+ */
+export function userGetUserNumber(): Promise<ResponseWrapper<number>> {
+  return httpRequest.get({
+    url: '/user/user-number'
+  })
+}

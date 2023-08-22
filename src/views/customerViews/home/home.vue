@@ -3,19 +3,21 @@
     <div class="topper-bg" />
     <div class="intro">
       <div v-if="loginStore.userInfo.id">
-        <div style="display: flex; justify-content: right;">
+        <div style="display: flex; justify-content: right; padding-top: 10px;">
           <textButton :button-text="'炫耀一下'" @click="showShare = true" />
         </div>
-        你是第
-        <van-rolling-text class="user-number" :start-num="0" :target-num="12345" :duration="1" />
-        个被 TutorHero 守护的人！
+        <div style="font-size: 16px;">
+          你是第
+          <van-rolling-text class="user-number" :start-num="0" :target-num="userCount" :duration="1" />
+          个被 TutorHero 守护的人！
+        </div>
       </div>
       <div v-else>
         <div style="display: flex; justify-content: right;">
           <textButton :button-text="'我也想被守护'" @click="handleLogin" />
         </div>
         已经有
-        <van-rolling-text class="user-number" :start-num="0" :target-num="12345" :duration="1" />
+        <van-rolling-text class="user-number" :start-num="0" :target-num="userCount" :duration="1" />
         人被 TutorHero 守护！
       </div>
       <van-share-sheet
@@ -95,6 +97,8 @@ const onSelectShare = (option: PickerOption) => {
 
 // ============== 滚动的消息板块 ===========================
 import { reactive, onBeforeUnmount, onUnmounted, onMounted, nextTick } from 'vue'
+import { userGetUserCount, userGetUserNumber } from '@/api';
+import { responseUnwrapper } from '@/utils/common';
 //定时器初始化
 let timer: any = ref(null)
 //ref绑定初始化
@@ -187,6 +191,25 @@ onMounted(() => {
   })
 })
 
+const userCount = ref(0)
+setTimeout(() => {
+  if (loginStore.userInfo.id !== '') {
+    userGetUserNumber().then(res => {
+      const data = responseUnwrapper(res)
+      if (data) {
+        userCount.value = data
+      }
+    })
+  } else {
+    userGetUserCount().then(res => {
+      const data = responseUnwrapper(res)
+      if (data) {
+        userCount.value = data
+      }
+    })
+  }
+}, 400)
+
 // ================ end 滚动消息的板块 ========================
 
 const routerStore = useRouterStore()
@@ -236,6 +259,7 @@ const handleLogin = () => {
   text-align: center;
   box-shadow: 2px 2px 10px 3px #ccc;
   .user-number {
+    margin-top: 15px;
     color: #424243;
     font-weight: bold;
     font-size: 40px;
