@@ -67,10 +67,12 @@
           />
           <p style="margin: 10px 0; font-size: 12px;">分享助力</p>
         </van-grid-item> -->
-        <van-grid-item icon="fire-o" text="留学申诉" @click="appealVisible = true" />
-        <van-grid-item icon="hotel-o" text="硕士申请" @click="applicationVisible = true" />
-        <!-- <van-grid-item icon="photo-o" text="旅游/签证" @click="travelVisible = true" />
-        <van-grid-item icon="photo-o" text="校招/实习" /> -->
+        <!-- <van-grid-item icon="fire-o" text="留学申诉" @click="appealVisible = true" /> -->
+        <van-grid-item icon="hotel-o" text="二手/租房/互助群" @click="helpGroupChatVisible = true" />
+        <van-grid-item icon="service-o" text="官方客服" @click="wecomCodeVisible = true" />
+        <van-grid-item icon="fire-o" text="硕士申请" @click="applicationVisible = true" />
+        <!-- <van-grid-item icon="photo-o" text="旅游/签证" @click="travelVisible = true" /> -->
+        <van-grid-item icon="balance-list-o" text="校招/实习" @click="carrerVisible = true" />
       </van-grid>
     </div>
     <van-popup v-model:show="showProfileEditPopup" round :style="{ padding: '32px' }">
@@ -126,17 +128,23 @@
         v-if="walletStore.couponList.length === 0"
       />
     </van-popup>
-    <van-popup v-model:show="promotionVisible" position="bottom" :style="{height: '90%', padding: '20px'}" round>
+    <van-popup v-model:show="helpGroupChatVisible" position="bottom" :style="{height: '80%', padding: '20px'}" round>
+      <helpGroupChat />
+    </van-popup>
+    <van-popup v-model:show="promotionVisible" position="bottom" :style="{height: '85%', padding: '20px'}" round>
       <promotion />
     </van-popup>
-    <van-popup v-model:show="appealVisible" position="bottom" :style="{height: '90%', padding: '20px'}" round>
+    <van-popup v-model:show="appealVisible" position="bottom" :style="{height: '80%', padding: '20px'}" round>
       <appeal />
     </van-popup>
-    <van-popup v-model:show="applicationVisible" position="bottom" :style="{height: '90%', padding: '20px'}" round>
+    <van-popup v-model:show="applicationVisible" position="bottom" :style="{height: '80%', padding: '20px'}" round>
       <application />
     </van-popup>
-    <van-popup v-model:show="travelVisible" position="bottom" :style="{height: '90%', padding: '20px'}" round>
+    <van-popup v-model:show="travelVisible" position="bottom" :style="{height: '80%', padding: '20px'}" round>
       <travellerAndVisa />
+    </van-popup>
+    <van-popup v-model:show="carrerVisible" position="bottom" :style="{height: '80%', padding: '20px'}" round>
+      <carrer />
     </van-popup>
     <van-popup v-model:show="topUpVisible" round :style="{ padding: '10px 32px 20px', textAlign: 'center' }">
       <h3>钱包余额: {{ currencyFormat(walletStore.balanceCurrency) }}</h3>
@@ -164,6 +172,12 @@
         </div>
       </van-form>
     </van-popup>
+    <van-popup v-model:show="wecomCodeVisible" :style="{ width: '80vw', top: '40vh' }" round>
+      <div style="text-align: center;">
+        <h3>截图扫码，添加客服</h3>
+        <van-image src="https://oss.tutorhero.top/static/qr_code/TutorHero%20%E5%AE%98%E6%96%B9%E5%AE%A2%E6%9C%8D.png" />
+      </div>
+    </van-popup>
     <transition name="right-to-left">
       <demandList v-if="routerStore.pageHistory.includes('demand-list')" />
     </transition>
@@ -185,11 +199,13 @@ import promotion from './promotion.vue'
 import appeal from './appeal.vue';
 import application from './application.vue';
 import travellerAndVisa from './travellerAndVisa.vue';
+import helpGroupChat from './helpGroupChat.vue'
 import demandList from '../demandList/demandList.vue';
 import { useRouterStore } from '@/stores/routerStore';
 import { demandStatusList } from '@/constants/demand'
 import { tsToStr } from '@/utils/timeUtils';
 import type { UserLastLoginStatus } from '@/model';
+import carrer from './carrer.vue';
 
 const loginStore = useLoginStore()
 const { userInfo } = storeToRefs(loginStore)
@@ -269,6 +285,15 @@ const applicationVisible = ref(false)
 
 // 旅游/签证
 const travelVisible = ref(false)
+
+// 校招/实习
+const carrerVisible = ref(false)
+
+// 二手/租房/互助群
+const helpGroupChatVisible = ref(false)
+
+// 客服二维码
+const wecomCodeVisible = ref(false)
 
 const topUpVisible = ref(false)
 const topUpValue = ref('')

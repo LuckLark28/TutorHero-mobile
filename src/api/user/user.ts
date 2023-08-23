@@ -136,6 +136,9 @@ export function userGetInvited(invitationCode: string): Promise<ResponseWrapper<
   })
 }
 
+/**
+ * 用户邀请/锁粉的人数
+ */
 export function userGetInviteCount(): Promise<ResponseWrapper<number>> {
   return httpRequest.get({
     url: '/user/invite-count'

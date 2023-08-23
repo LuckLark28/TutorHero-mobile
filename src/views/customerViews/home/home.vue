@@ -65,8 +65,8 @@
     />
     <van-popup v-model:show="wecomCodeVisible" :style="{ width: '80vw' }" round>
       <div style="text-align: center;">
-        <h3>微信扫描二维码，添加客服</h3>
-        <van-image src="/" />
+        <h3>截图扫码，添加客服</h3>
+        <van-image src="https://oss.tutorhero.top/static/qr_code/TutorHero%20%E5%AE%98%E6%96%B9%E5%AE%A2%E6%9C%8D.png" />
       </div>
     </van-popup>
   </div>
