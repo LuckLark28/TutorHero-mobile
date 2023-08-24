@@ -169,9 +169,10 @@
               <van-radio name="alipay" />
             </template>
           </van-cell>
-          <van-cell title="微信支付" clickable @click="paymentMethod = 'wechatPay'">
+          <!-- <van-cell title="微信支付" clickable @click="paymentMethod = 'wechatPay'"> -->
+          <van-cell title="微信支付" clickable @click="developingNow">
             <template #right-icon>
-              <van-radio name="wechatPay" />
+              <van-radio name="wechatPay" disabled />
             </template>
           </van-cell>
           <van-cell
@@ -202,7 +203,7 @@
 import { ref } from 'vue'
 import currency from 'currency.js';
 import { showToast } from 'vant';
-import { currencyStrFormat, currencyFormat, responseUnwrapper } from '@/utils/common';
+import { currencyStrFormat, currencyFormat, responseUnwrapper, developingNow } from '@/utils/common';
 import type { CouponUserMap, Demand } from '@/model';
 import { renderPriceExtraFields } from '@/utils/offer';
 import { useRouterStore } from '@/stores/routerStore';

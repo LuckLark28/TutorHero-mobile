@@ -43,7 +43,13 @@ import { tsToFamiliarStr } from '@/utils/timeUtils';
 import type { TagType } from 'vant';
 import { usePaymentStore } from '@/stores/payment';
 import { useRouterStore } from '@/stores/routerStore';
-import { offerGetUserReceived } from '@/api';
+import { customOfferGetByDemandId, offerGetUserReceived } from '@/api';
+
+const props = defineProps({
+  demandId: {
+    type: String,
+  }
+})
 
 const finished = ref(false)
 const loading = ref(false)
@@ -57,18 +63,32 @@ const onLoad = () => {
   if ((pageNum - 1) * pageSize < total) {
     pageNum++
   }
-  offerGetUserReceived(pageNum, pageSize).then(res => {
-    const data = responseUnwrapper(res)
-    if (data) {
-      offerList.value = data.list
-      total = Number(data.total)
-      loading.value = false
-      refreshing.value = false
-      if (Number(data.total) <= Number(data.current) * data.list.length) {
-        finished.value = true;
+  if (props.demandId) {
+    customOfferGetByDemandId(props.demandId).then((res) => {
+      const offerData = responseUnwrapper(res)
+      if (offerData) {
+        offerList.value = offerData
+        total = offerData.length
+        loading.value = false
+        refreshing.value = false
+        finished.value = true
       }
-    }
-  })
+    })
+  } else {
+
+    offerGetUserReceived(pageNum, pageSize).then(res => {
+      const data = responseUnwrapper(res)
+      if (data) {
+        offerList.value = data.list
+        total = Number(data.total)
+        loading.value = false
+        refreshing.value = false
+        if (Number(data.total) <= Number(data.current) * data.list.length) {
+          finished.value = true;
+        }
+      }
+    })
+  }
 }
 
 const onRefresh = () => {

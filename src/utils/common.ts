@@ -1,6 +1,6 @@
 import currency from 'currency.js'
 import type { ResponseWrapper } from '@/model'
-import { showFailToast } from 'vant'
+import { showFailToast, showToast } from 'vant'
 
 export function currencyStrFormat(value: string | number, symbol: string = '¥ ') {
   return currency(value, { symbol }).format()
@@ -80,5 +80,9 @@ export function getRandomArrayElements<E>(arr: E[], count: number) {
       shuffled[i] = temp;
   }
   return shuffled.slice(min);
+}
+
+export function developingNow() {
+  showToast('该功能正在开发中, 敬请期待！')
 }
 

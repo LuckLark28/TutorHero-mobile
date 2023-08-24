@@ -62,7 +62,7 @@
           </div>
         </van-tab>
         <van-tab title="报价列表" name="2">
-          <offerListView :offer-list="offerList" />
+          <offerListView :demand-id="currentDemandData.id" />
         </van-tab>
         <van-tab title="交付记录" name="3">
           <div></div>
@@ -81,7 +81,7 @@ import { useRouterStore } from '@/stores/routerStore';
 import { useDemandManageStore } from '@/stores/demandStore';
 import { storeToRefs } from 'pinia';
 import { getAssetsFile, getFileType, mapFileTypeToDefaultIcon } from '@/utils/file';
-import { customOfferGetByDemandId, demandGetDemand } from '@/api';
+import { demandGetDemand } from '@/api';
 import { responseUnwrapper } from '@/utils/common';
 import { badgetStrMap } from '@/constants/demand'
 import { tsToStr } from '@/utils/timeUtils';
@@ -102,19 +102,6 @@ if (routerStore.params['demandId']) {
     const data = responseUnwrapper(res)
     if (data) {
       currentDemandData.value = data
-      customOfferGetByDemandId(data.id).then((res) => {
-        const offerData = responseUnwrapper(res)
-        if (offerData) {
-          offerList.value = offerData
-        }
-      })
-    }
-  })
-} else if (currentDemandData.value.id) {
-  customOfferGetByDemandId(currentDemandData.value.id).then((res) => {
-    const offerData = responseUnwrapper(res)
-    if (offerData) {
-      offerList.value = offerData
     }
   })
 }
