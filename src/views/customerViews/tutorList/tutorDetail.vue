@@ -115,9 +115,9 @@
         <van-image v-for="image in selectedCase.files" :key="image" :src="image" width="100%" @click="showImagePreview(selectedCase.files)" />
       </div>
     </van-popup>
-    <transition name="right-to-left">
+    <!-- <transition name="right-to-left">
       <chatroom v-if="routerStore.lastPage === 'chatroom'" />
-    </transition>
+    </transition> -->
   </div>
 </template>
 

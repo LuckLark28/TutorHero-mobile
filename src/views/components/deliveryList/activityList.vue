@@ -1,5 +1,6 @@
 <template>
   <div>
+    <!-- <van-notice-bar text="对于交付有问题？"></van-notice-bar> -->
     <van-pull-refresh v-model="refreshing" @refresh="onLoad">
       <van-list
         v-model:loading="loading"
@@ -41,7 +42,9 @@
         </div>
       </van-list>
     </van-pull-refresh>
-    <van-empty v-if="activityList.length === 0" description="暂无报价" />
+    <van-empty v-if="activityList.length === 0" description="暂无交付">
+      <van-button round type="primary" style="width: 200px" @click="handleToChat">催进度</van-button>
+    </van-empty>
   </div>
 </template>
 
@@ -50,13 +53,17 @@ import { ref } from 'vue';
 import type { OrderActivity } from '@/model';
 import { tsToFamiliarStr } from '@/utils/timeUtils';
 import { getAssetsFile, getFileType, mapFileTypeToDefaultIcon } from '@/utils/file';
-import { activityGetActivities } from '@/api'
+import { activityGetActivities, userGetUserBasicInfo } from '@/api'
 import { fileNameEllipsis, responseUnwrapper, newWindowTo} from '@/utils/common';
 import { useDemandManageStore } from '@/stores/demandStore';
 import { mapFileNameToMimeType } from '@/utils/file';
 import { showImagePreview } from 'vant';
+import { useRouterStore } from '@/stores/routerStore';
+import { useIMStore } from '@/stores/imStore';
 
 const demandManageStore = useDemandManageStore()
+const routerStore = useRouterStore()
+const imStore = useIMStore()
 
 const finished = ref(false)
 const loading = ref(false)
@@ -65,8 +72,6 @@ const refreshing = ref(false)
 const activityList = ref<OrderActivity[]>([])
 
 const onLoad = () => {
-  console.log('delivery list');
-  
   if (demandManageStore.currentDemandData.orderId) {
     activityGetActivities(demandManageStore.currentDemandData.orderId).then(res => {
       console.log(res);
@@ -81,9 +86,33 @@ const onLoad = () => {
   }
 }
 
+const handleToChat = () => {
+  if (routerStore.pageHistory.includes('chatroom')) {
+    routerStore.backToLastPage()
+    return
+  }
+  userGetUserBasicInfo(demandManageStore.currentDemandOrder.tutorInfo!.id).then((res) => {
+    const data = responseUnwrapper(res)
+    if (data) {
+      // currentSelectedUserId.value = conversation.targetId
+      imStore.setCurrentUser(data)
+      // emits('changeConversation')
+      routerStore.pageHistory.push('activity-chatroom');
+    }
+  })
+
+}
+
 </script>
 
 <style scoped lang="less">
+// .data-panel {
+//   width: 90vw;
+//   margin: 0 auto;
+//   .van-notice-bar {
+//     margin: 10px 0;
+//   }
+// }
 .delivery-card {
   background-color: white;
   padding: 20px;

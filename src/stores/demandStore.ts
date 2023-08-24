@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import type { Demand, PageDTO } from '@/model'
+import type { Demand, Order, PageDTO } from '@/model'
 import { demandGetDemandPage, demandGetDemandCount } from '@/api'
 import { responseUnwrapper } from '@/utils/common'
 
@@ -14,7 +14,8 @@ export const useDemandManageStore = defineStore({
       pageSize: 20
     },
     demandStatus: '',
-    currentDemandData: <Demand>{}
+    currentDemandData: <Demand>{},
+    currentDemandOrder: <Order>{},
   }),
   getters: {
     totalDemandCount(): number {

@@ -9,7 +9,7 @@ export const demandStatusList = [{
   label: '竞价中',
   icon: 'paid',
 }, {
-  label: '待交付',
+  label: '进行中',
   icon: 'send-gift-o',
 }, {
   label: '待确认完成',
