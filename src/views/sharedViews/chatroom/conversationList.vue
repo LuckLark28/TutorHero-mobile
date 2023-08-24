@@ -14,7 +14,7 @@
         <div class="section-title">新的报价</div>
       </div>
       <div class="section-card">
-        <van-badge :show-zero="false" :content="1">
+        <van-badge :show-zero="false" :content="imStore.unreadActivityCount">
           <van-icon name="gift-o" size="30" color="#409eff" />
         </van-badge>
         <div class="section-title">新的交付</div>
@@ -114,7 +114,7 @@ import { storeToRefs } from 'pinia';
 import { responseUnwrapper, stringEllipsis } from '@/utils/common';
 import { tsToFamiliarStr } from '@/utils/timeUtils';
 import chatroom from './chatroom.vue';
-import { userGetUserBasicInfo, userGetPublicInfos, imGetOnlineStatus } from '@/api';
+import { userGetUserBasicInfo, userGetPublicInfos, imGetOnlineStatus, offerGetUnreadCount, activityGetUnreadCount } from '@/api';
 import type { IAReceivedConversation } from '@rongcloud/imlib-next';
 import offerListView from '@/views/components/offerList/offerList.vue';
 import type { UserBaseInfo } from '@/model';
@@ -213,6 +213,22 @@ setInterval(() => {
   chatTimeLoad.value = false
   chatTimeLoad.value = true
 }, 60000)
+
+// 未读报价的 badge 数量
+offerGetUnreadCount().then(res => {
+  const data = responseUnwrapper(res)
+  if (data) {
+    imStore.unreadOfferCount = Number(data)
+  }
+})
+
+// 未读交付的 badge 数量
+activityGetUnreadCount().then(res => {
+  const data = responseUnwrapper(res)
+  if (data) {
+    imStore.unreadActivityCount = Number(data)
+  }
+})
 
 </script>
 

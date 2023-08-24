@@ -16,7 +16,8 @@ export const useIMStore = defineStore({
     userIdUserMap: new Map<string, UserBaseInfo>(),
     userIdIsOnlineMap: new Map<string, boolean>(),
     conversationListLoaded: false,
-    unreadOfferCount: 0
+    unreadOfferCount: 0,
+    unreadActivityCount: 0,
   }),
   getters: {
     isOnline() {
@@ -29,6 +30,7 @@ export const useIMStore = defineStore({
         chatMessageUnread += e.unreadMessageCount!
       })
       chatMessageUnread += this.unreadOfferCount
+      chatMessageUnread += this.unreadActivityCount
       return chatMessageUnread
     }
   },
