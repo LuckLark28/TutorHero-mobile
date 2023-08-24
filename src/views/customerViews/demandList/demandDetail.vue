@@ -31,7 +31,7 @@
                 />
                 <van-image
                   v-else
-                  :src="mapFileTypeToDefaultIcon(getFileType(image))"
+                  :src="mapFileTypeToDefaultIcon(mapFileNameToMimeType(image))"
                   fit="cover"
                   width="65"
                   height="65"
@@ -65,7 +65,7 @@
           <offerListView :demand-id="currentDemandData.id" />
         </van-tab>
         <van-tab title="交付记录" name="3">
-          <div></div>
+          <deliveryList />
         </van-tab>
       </van-tabs>
     </div>
@@ -80,19 +80,17 @@ import { ref } from 'vue';
 import { useRouterStore } from '@/stores/routerStore';
 import { useDemandManageStore } from '@/stores/demandStore';
 import { storeToRefs } from 'pinia';
-import { getAssetsFile, getFileType, mapFileTypeToDefaultIcon } from '@/utils/file';
+import { getAssetsFile, getFileType, mapFileNameToMimeType, mapFileTypeToDefaultIcon } from '@/utils/file';
 import { demandGetDemand } from '@/api';
 import { responseUnwrapper } from '@/utils/common';
 import { badgetStrMap } from '@/constants/demand'
 import { tsToStr } from '@/utils/timeUtils';
-import type { CustomOffer } from '@/model';
-import offerListView from '@/views/components/offerList.vue';
-import offerDetailView from '@/views/components/offerDetail.vue';
+import offerListView from '@/views/components/offerList/offerList.vue';
+import offerDetailView from '@/views/components/offerList/offerDetail.vue';
+import deliveryList from '@/views/components/deliveryList/deliveryList.vue';
 
 const demandManageStore = useDemandManageStore()
 const { currentDemandData } = storeToRefs(demandManageStore)
-
-const offerList = ref<CustomOffer[]>([])
 
 const demandSteps = ['发布需求', 'Tutor 竞价中', '等待交付', '交付完成']
 

@@ -13,7 +13,7 @@
         />
         <van-image
           v-else
-          :src="mapFileTypeToDefaultIcon(getFileType(demand.fileUrls[0] || ''))"
+          :src="mapFileTypeToDefaultIcon(mapFileNameToMimeType(demand.fileUrls[0] || ''))"
           fit="cover"
           width="65"
           height="65"
@@ -36,7 +36,7 @@
 
 <script setup lang="ts">
 import type { Demand } from '@/model';
-import { getFileType } from '@/utils/file';
+import { getFileType, mapFileNameToMimeType } from '@/utils/file';
 import { mapFileTypeToDefaultIcon } from '@/utils/file';
 import { tsToStr } from '@/utils/timeUtils';
 import type { PropType } from 'vue';

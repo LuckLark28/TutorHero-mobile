@@ -10,3 +10,5 @@ export * from './university/index'
 export * from './order'
 
 export * from './payment/payment'
+
+export * from './activity/activity'

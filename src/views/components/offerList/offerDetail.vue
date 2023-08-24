@@ -75,7 +75,7 @@
           />
           <van-image
             v-else
-            :src="mapFileTypeToDefaultIcon(getFileType(image))"
+            :src="mapFileTypeToDefaultIcon(mapFileNameToMimeType(image))"
             fit="cover"
             width="65"
             height="65"
@@ -212,7 +212,7 @@ import { useTutorProfileStore } from '@/stores/tutorProfile';
 import { alipayTradeWapPay, demandGetDemand, tutorGetProfile } from '@/api'
 import { useWalletStore } from '@/stores/walletStore';
 import { tsToStr } from '@/utils/timeUtils';
-import { getAssetsFile, getFileType, mapFileTypeToDefaultIcon } from '@/utils/file';
+import { getAssetsFile, getFileType, mapFileNameToMimeType, mapFileTypeToDefaultIcon } from '@/utils/file';
 import { usePaymentStore } from '@/stores/payment';
 import { storeToRefs } from 'pinia';
 import { computed } from 'vue';

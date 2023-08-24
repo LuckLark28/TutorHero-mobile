@@ -122,4 +122,6 @@ export interface Demand {
   deadline: string
   budget: string
   status?: string
+
+  orderId?: string
 }

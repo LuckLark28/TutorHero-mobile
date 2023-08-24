@@ -4,7 +4,7 @@
       <van-list
         v-model:loading="loading"
         :finished="finished"
-        finished-text="没有更多了"
+        :finished-text="offerList.length > 0 ? '没有更多了' : ''"
         @load="onLoad"
       >
         <div class="quote-card" v-for="(quote,index) in offerList" :key="index" @click="handleClickQuote(quote)">

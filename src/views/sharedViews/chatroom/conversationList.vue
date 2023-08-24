@@ -116,9 +116,9 @@ import { tsToFamiliarStr } from '@/utils/timeUtils';
 import chatroom from './chatroom.vue';
 import { userGetUserBasicInfo, userGetPublicInfos, imGetOnlineStatus } from '@/api';
 import type { IAReceivedConversation } from '@rongcloud/imlib-next';
-import offerListView from '@/views/components/offerList.vue';
+import offerListView from '@/views/components/offerList/offerList.vue';
 import type { UserBaseInfo } from '@/model';
-import offerDetail from '@/views/components/offerDetail.vue';
+import offerDetail from '@/views/components/offerList/offerDetail.vue';
 import * as RongIMLib from '@rongcloud/imlib-next';
 
 const routerStore = useRouterStore()
