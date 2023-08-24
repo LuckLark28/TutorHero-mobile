@@ -23,7 +23,7 @@
     <p style="text-align: center; color: red;">部分群会要求验证留学生身份</p>
     <van-divider>截图扫码 小助手拉你进群</van-divider>
     <div class="justify-center">
-      <van-image width="80vw" src="https://oss.tutorhero.top/static/qr_code/TutorHero%20%E7%95%99%E5%AD%A6%E4%BA%92%E5%8A%A9%E7%A4%BE%E7%BE%A4.png" />
+      <van-image width="70vw" src="https://oss.tutorhero.top/static/qr_code/TutorHero%20%E7%95%99%E5%AD%A6%E4%BA%92%E5%8A%A9%E7%A4%BE%E7%BE%A4.png" />
     </div>
   </div>
 </template>

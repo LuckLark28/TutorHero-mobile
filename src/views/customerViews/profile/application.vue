@@ -12,7 +12,7 @@
     </div>
     <van-divider>硕士申请全包</van-divider>
     <van-cell-group inset>
-      <van-cell title="5 个项目" value="11800 元" />
+      <van-cell title="5 个项目" value="12800 元" />
       <van-cell title="额外加申" value="2000 元 / 个" />
     </van-cell-group>
     <van-divider>硕士 DIY 单项服务</van-divider>

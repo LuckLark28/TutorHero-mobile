@@ -81,7 +81,7 @@
           fixed
         />
         <div class="nav-page__content">
-          <offerListView :offer-list="offerList" />
+          <offerListView />
         </div>
       </div>
     </transition>
@@ -114,10 +114,10 @@ import { storeToRefs } from 'pinia';
 import { responseUnwrapper, stringEllipsis } from '@/utils/common';
 import { tsToFamiliarStr } from '@/utils/timeUtils';
 import chatroom from './chatroom.vue';
-import { userGetUserBasicInfo, offerGetUserReceived, userGetPublicInfos, imGetOnlineStatus } from '@/api';
+import { userGetUserBasicInfo, userGetPublicInfos, imGetOnlineStatus } from '@/api';
 import type { IAReceivedConversation } from '@rongcloud/imlib-next';
 import offerListView from '@/views/components/offerList.vue';
-import type { CustomOffer, UserBaseInfo } from '@/model';
+import type { UserBaseInfo } from '@/model';
 import offerDetail from '@/views/components/offerDetail.vue';
 import * as RongIMLib from '@rongcloud/imlib-next';
 
@@ -126,15 +126,8 @@ const imStore = useIMStore()
 
 const { conversationList, userIdUserMap, userIdIsOnlineMap } = storeToRefs(imStore)
 
-const offerList = ref<CustomOffer[]>([])
 const handleClickNewOffers = () => {
-  offerGetUserReceived(1, 15).then(res => {
-    const data = responseUnwrapper(res)
-    if (data) {
-      offerList.value = data.list
-      routerStore.pageHistory.push('offer-list')
-    }
-  })
+  routerStore.pageHistory.push('offer-list')
 }
 
 const handleClickConversation = (index: number, conversation: IAReceivedConversation) => {

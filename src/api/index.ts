@@ -8,3 +8,5 @@ export * from './im/im'
 export * from './university/index'
 
 export * from './order'
+
+export * from './payment/payment'

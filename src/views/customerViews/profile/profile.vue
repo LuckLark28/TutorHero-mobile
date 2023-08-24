@@ -70,7 +70,7 @@
         <!-- <van-grid-item icon="fire-o" text="留学申诉" @click="appealVisible = true" /> -->
         <van-grid-item icon="hotel-o" text="二手/租房/互助群" @click="helpGroupChatVisible = true" />
         <van-grid-item icon="service-o" text="官方客服" @click="wecomCodeVisible = true" />
-        <van-grid-item icon="fire-o" text="硕士申请" @click="applicationVisible = true" />
+        <van-grid-item icon="medal-o" text="硕士申请" @click="applicationVisible = true" />
         <!-- <van-grid-item icon="photo-o" text="旅游/签证" @click="travelVisible = true" /> -->
         <van-grid-item icon="balance-list-o" text="校招/实习" @click="carrerVisible = true" />
       </van-grid>

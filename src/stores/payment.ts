@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import type { CouponUserMap, CustomOffer, Order } from '@/model'
 import currency from 'currency.js'
-import { orderCreateOrderByOffer } from '@/api'
+import { alipayTradeWapPay, orderCreateOrderByOffer } from '@/api'
 import { responseUnwrapper } from '@/utils/common'
 
 export const usePaymentStore = defineStore({
@@ -12,7 +12,7 @@ export const usePaymentStore = defineStore({
     orderInfo: <Order>{},
     balanceFirst: true,
     selectedCoupon: <CouponUserMap>{},
-    readyToPay: false
+    paymentMethod: <'alipay' | 'wechatPay' | 'balance'>'alipay'
   }),
   getters: {
     serviceFee(): currency {
@@ -32,7 +32,7 @@ export const usePaymentStore = defineStore({
     },
     tutorViewPrice(): currency {
       return currency(this.offerData.price)
-    }
+    },
   },
   actions: {
     async createOrder() {
@@ -40,7 +40,6 @@ export const usePaymentStore = defineStore({
       const data = responseUnwrapper(res)
       if (data) {
         this.orderInfo = data
-        this.readyToPay = true
       }
     },
     setCustomOffer(offer: CustomOffer) {

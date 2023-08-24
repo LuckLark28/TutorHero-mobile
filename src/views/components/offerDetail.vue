@@ -56,19 +56,6 @@
           </van-tag>
         </div>
       </div>
-      <van-cell title="价格" :value="currencyStrFormat(offerData.price)" />
-      <van-cell :value="currencyFormat(currency(offerData.price).multiply(currency(.05)))">
-        <template #title>
-          <span class="custom-title">服务费</span>
-          <van-icon name="question-o" @click="showToast('服务费是针对银行的转账的手续费以及平台的技术服务费，占订单额的 5%')" />
-        </template>
-      </van-cell>
-      <van-cell 
-        title="优惠券" 
-        :value="couponCellValue" 
-        :is-link="selectedCoupon === undefined"
-        @click="showCouponList = true"
-      />
       <div class="demand-detail" v-if="demandDetail">
         <van-divider>需求描述</van-divider>
         <van-text-ellipsis
@@ -101,11 +88,20 @@
           v-if="demandDetail.fileUrls.length === 0" style="padding: 0;"
         />
       </div>
+      <van-cell-group inset>
+        <van-cell title="价格" :value="currencyStrFormat(offerData.price)" />
+        <van-cell :value="currencyFormat(currency(offerData.price).multiply(currency(.05)))">
+          <template #title>
+            <span class="custom-title">服务费</span>
+            <van-icon name="question-o" @click="showToast('服务费是针对银行的转账的手续费以及平台的技术服务费，占订单额的 5%')" />
+          </template>
+        </van-cell>
+      </van-cell-group>
       <van-submit-bar 
         :hidden="routerStore.lastPage !== 'offer-detail'" 
         :price="paymentStore.customerViewPrice.intValue" 
         button-text="提交订单" 
-        @submit="onSubmitOrder"
+        @submit="orderPayVisible = true"
         v-if="offerData.status === '待接受'"
       />
     </div>
@@ -138,6 +134,67 @@
         v-if="walletStore.couponList.length === 0"
       />
     </van-popup>
+    <van-popup size="large" v-model:show="orderPayVisible" position="bottom" style="height: 80vh; padding-top: 4px; background-color: var(--global-background-color);" round>
+      <h3 style="text-align: center; margin-top: 10px;">支付确认</h3>
+      <van-cell-group inset style="margin-top: 20px;">
+        <van-cell title="价格" :value="currencyStrFormat(offerData.price)" />
+        <van-cell :value="currencyFormat(currency(offerData.price).multiply(currency(.05)))">
+          <template #title>
+            <span class="custom-title">服务费</span>
+            <van-icon name="question-o" @click="showToast('服务费是针对银行的转账的手续费以及平台的技术服务费，占订单额的 5%')" />
+          </template>
+        </van-cell>
+        <van-cell 
+          title="优惠券" 
+          :value="couponCellValue" 
+          :is-link="selectedCoupon === undefined"
+          @click="showCouponList = true"
+        />
+      </van-cell-group>
+      <van-cell-group inset style="margin-top: 10px;" v-if="!balanceEnough">
+        <van-cell :title="'余额优先: ' + currencyStrFormat(walletStore.walletAccount.balance)" clickable @click="paymentMethod = 'wechatPay'">
+          <template #right-icon>
+            <van-radio name="wechatPay" v-model="balanceFirst" />
+          </template>
+        </van-cell>
+      </van-cell-group>
+      <van-radio-group v-model="paymentMethod">
+        <van-cell-group size="large" inset style="margin-top: 10px;">
+          <van-cell clickable @click="paymentMethod = 'alipay'">
+            <template #title>
+              <span>支付宝</span>
+              <van-tag plain type="danger" style="margin-left: 5px;">推荐</van-tag>
+            </template>
+            <template #right-icon>
+              <van-radio name="alipay" />
+            </template>
+          </van-cell>
+          <van-cell title="微信支付" clickable @click="paymentMethod = 'wechatPay'">
+            <template #right-icon>
+              <van-radio name="wechatPay" />
+            </template>
+          </van-cell>
+          <van-cell
+            :title="'余额支付: ' + currencyStrFormat(walletStore.walletAccount.balance)" 
+            clickable 
+            @click="paymentMethod = 'balance'"
+            v-if="balanceEnough"
+          >
+            <template #right-icon>
+              <van-radio name="balance" />
+            </template>
+          </van-cell>
+        </van-cell-group>
+      </van-radio-group>
+      <van-submit-bar 
+        :hidden="routerStore.lastPage !== 'offer-detail'" 
+        :price="paymentStore.customerViewPrice.intValue" 
+        button-text="提交订单" 
+        @submit="onSubmitOrder"
+        v-if="offerData.status === '待接受'"
+      />
+    </van-popup>
+    <div id="paymentForm" v-html="formUrl" v-if="formUrl"></div>
   </div>
 </template>
 
@@ -151,7 +208,7 @@ import { renderPriceExtraFields } from '@/utils/offer';
 import { useRouterStore } from '@/stores/routerStore';
 import tutorDetail from '@/views/customerViews/tutorList/tutorDetail.vue';
 import { useTutorProfileStore } from '@/stores/tutorProfile';
-import { demandGetDemand, tutorGetProfile } from '@/api'
+import { alipayTradeWapPay, demandGetDemand, tutorGetProfile } from '@/api'
 import { useWalletStore } from '@/stores/walletStore';
 import { tsToStr } from '@/utils/timeUtils';
 import { getAssetsFile, getFileType, mapFileTypeToDefaultIcon } from '@/utils/file';
@@ -163,7 +220,18 @@ const routerStore = useRouterStore()
 const walletStore = useWalletStore()
 const paymentStore = usePaymentStore()
 
-const { offerData, selectedCoupon } = storeToRefs(paymentStore)
+const { offerData, selectedCoupon, paymentMethod, balanceFirst } = storeToRefs(paymentStore)
+
+const balanceEnough = computed(() => {
+  return currency(walletStore.walletAccount.balance).subtract(paymentStore.customerViewPrice).value >= 0
+})
+
+if (balanceEnough.value) {
+  paymentMethod.value = 'balance'
+} else {
+  paymentMethod.value = 'alipay'
+  balanceFirst.value = true
+}
 
 const renderExtraFields: Function = renderPriceExtraFields(offerData.value.businessType)
 
@@ -187,9 +255,9 @@ demandGetDemand(offerData.value.demandId!).then(res => {
 })
 
 const showCouponList = ref(false)
-
 const handleChooseCoupon = (coupon: CouponUserMap) => {
   selectedCoupon.value = coupon
+  showCouponList.value = false
 }
 const couponCellValue = computed(() => {
   if (selectedCoupon.value.id) {
@@ -201,8 +269,23 @@ const couponCellValue = computed(() => {
   }
 })
 
+const orderPayVisible = ref(false)
+const formUrl = ref()
 const onSubmitOrder = () => {
-
+  paymentStore.createOrder().then(() => {
+    console.log(paymentStore.orderInfo);
+    
+    switch (paymentMethod.value) {
+      case 'alipay':
+        alipayTradeWapPay(paymentStore.orderInfo.id, false).then(res => {
+          const paymentUrl = responseUnwrapper(res)
+          if (paymentUrl) {
+            formUrl.value = paymentUrl
+            document.write(paymentUrl)
+          }
+        })
+    }
+  })
 }
 
 </script>
@@ -214,7 +297,6 @@ const onSubmitOrder = () => {
   background-color: white;
   padding: 1vw 3vw 3vw;
   border-radius: 15px;
-  margin-top: 20px;
   p {
     margin: 0;
   }
