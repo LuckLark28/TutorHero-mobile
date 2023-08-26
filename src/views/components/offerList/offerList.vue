@@ -44,6 +44,9 @@ import type { TagType } from 'vant';
 import { usePaymentStore } from '@/stores/payment';
 import { useRouterStore } from '@/stores/routerStore';
 import { customOfferGetByDemandId, offerGetUserReceived } from '@/api';
+import { useIMStore } from '@/stores/imStore';
+
+const imStore = useIMStore()
 
 const props = defineProps({
   demandId: {
@@ -75,7 +78,6 @@ const onLoad = () => {
       }
     })
   } else {
-
     offerGetUserReceived(pageNum, pageSize).then(res => {
       const data = responseUnwrapper(res)
       if (data) {
@@ -86,6 +88,7 @@ const onLoad = () => {
         if (Number(data.total) <= Number(data.current) * data.list.length) {
           finished.value = true;
         }
+        imStore.unreadOfferCount = 0
       }
     })
   }

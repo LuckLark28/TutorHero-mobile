@@ -3,13 +3,13 @@
     <van-nav-bar
       left-text="返回"
       left-arrow
-      @click-left="handleClickBack"
+      @click-left="routerStore.backToLastPage"
       class="nav-bar"
       title="发布需求"
       fixed
     />
     <div class="nav-page__content">
-      <van-form scroll-to-error show-error @submit="publishDemandStore.publishDemand">
+      <van-form scroll-to-error show-error @submit="handlePublishDemand">
         <van-cell-group inset title="需求信息">
           <van-field 
             size="large"
@@ -51,7 +51,7 @@
             label="专业方向" 
             name="courseCategoryId" 
             v-model="courseCategoryStr"
-            placeholder="请选择需求类型"
+            placeholder="请选择专业方向"
             @click="showCourseCategoryPicker = true"
             :rules="[{ required: true, message: '请填写专业方向～' }]"
             required
@@ -195,8 +195,8 @@ interface OnConfirmParam {
 // ===== BusinessType =====
 const selectedBusinessTypeStr = ref('')
 const showBusinessTypePicker = ref(false)
-const onConfirmBusinessType = ({ selectedValues, selectedOptions }: OnConfirmParam) => {
-  form.value.businessType = selectedValues[0]
+const onConfirmBusinessType = ({ selectedOptions }: OnConfirmParam) => {
+  form.value.businessType = selectedOptions[0].text
   selectedBusinessTypeStr.value = selectedOptions[0].text
   showBusinessTypePicker.value = false;
 }
@@ -297,9 +297,10 @@ const onConfirmDeadline = () => {
   showDeadlinePicker.value = false
 }
 
-
-const handleClickBack = () => {
-  routerStore.backToLastPage()
+const handlePublishDemand = () => {
+  publishDemandStore.publishDemand().then(() => {
+    routerStore.backToLastPage()
+  })
 }
 
 </script>

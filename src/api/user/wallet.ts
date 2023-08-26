@@ -106,3 +106,9 @@ export function couponTutorUseCoupon(couponUserMapId: string, paymentId: string)
     }
   })
 }
+
+export function walletGetPromotionAmount(): Promise<ResponseWrapper<string>> {
+  return httpRequest.get({
+    url: '/payment/wallet/promotion-amount'
+  })
+}

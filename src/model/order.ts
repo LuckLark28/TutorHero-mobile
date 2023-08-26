@@ -36,8 +36,8 @@ export interface OrderRate {
   timeUpdated: number
   customerId: string
   customerInfo: UserBaseInfo
-  score: string
-  breakdownScore: string[]
+  score: number
+  breakdownScore: number[]
   content: string
   images: string[]
   rateType: number
@@ -124,4 +124,6 @@ export interface Demand {
   status?: string
 
   orderId?: string
+
+  offerCount?: string
 }

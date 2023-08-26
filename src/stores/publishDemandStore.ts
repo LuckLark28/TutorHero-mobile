@@ -23,7 +23,7 @@ export const usePublishDemandStore = defineStore('publishDemand', {
   getters: {
   },
   actions: {
-    publishDemand() {
+    async publishDemand() {
       const date = this.form.deadlineDate.map(e => parseInt(e))
       const time = this.form.deadlineTime.map(e => parseInt(e))
       const payload: DemandDTO = {
@@ -37,12 +37,11 @@ export const usePublishDemandStore = defineStore('publishDemand', {
         budget: this.form.budget
       }
     
-      demandPostDemand(payload).then(res => {
-        const data = responseUnwrapper(res)
-        if (data) {
-          showSuccessToast('发布成功，等待 Tutor 的消息吧～')
-        }
-      })
+      const res = await demandPostDemand(payload)
+      const data = responseUnwrapper(res)
+      if (data) {
+        showSuccessToast('发布成功，等待 Tutor 的消息吧～')
+      }
     }
   },
 })

@@ -70,11 +70,8 @@ export declare interface OrderRateDTO {
   id?: string
 
   orderId: string
-  serviceGoodsId: string
-  customerId: string
-  tutorId: string
   score: number
   breakdownScore: number[]
   content: string
-  images: string[]
+  // images: string[]
 }

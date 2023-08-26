@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { walletGetBalance, couponGetSelfCoupons } from '@/api'
+import { walletGetBalance, couponGetSelfCoupons, walletGetPromotionAmount } from '@/api'
 import { currencyFormat, responseUnwrapper } from '@/utils/common'
 import type { WalletAccount, CouponUserMap } from '@/model'
 import currency from 'currency.js'
@@ -37,6 +37,11 @@ export const useWalletStore = defineStore({
       const couponData = responseUnwrapper(couponRes)
       if (couponData) {
         this.couponList = couponData
+      }
+      const promotionAmountRes = await walletGetPromotionAmount()
+      const promotionAmountData = responseUnwrapper(promotionAmountRes)
+      if (promotionAmountData) {
+        this.walletAccount.promoteAmount = promotionAmountData
       }
     },
     async loadCouponList() {

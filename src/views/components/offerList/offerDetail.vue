@@ -14,7 +14,7 @@
         text="提交订单前，记得和 Tutor 聊一下（点击头像）噢！"
       />
       <div class="tutor-info" @click="handleShowTutorProfile">
-        <van-row>
+        <van-row :gutter="20">
           <van-col :span="5">
             <div>
               <van-image fit="cover" :src="offerData.tutorBasicInfo.avatar" width="70" height="70" radius="10px" />
@@ -42,18 +42,18 @@
             </div>
           </van-col> -->
         </van-row>
-      </div>
-      <div class="offer-detail">
-        <van-text-ellipsis :content="offerData.description" rows="3" expand-text="展开" collapse-text="收起" style="font-size: 14px;" />
-        <div style="display: flex; flex-wrap: wrap; justify-content: left; margin-top: 5px;">
-          <van-tag
-            v-for="(tag, index) in renderExtraFields!(offerData.extraFields!, ['country', 'degree', 'lessonCount', 'homeworkCount'])"
-            :key="index"
-            style="margin: 5px 4px 5px 0"
-            type="primary"
-          >
-            {{ tag }}
-          </van-tag>
+        <div class="offer-detail">
+          <van-text-ellipsis :content="offerData.description" rows="3" expand-text="展开" collapse-text="收起" style="font-size: 14px;" />
+          <div style="display: flex; flex-wrap: wrap; justify-content: left; margin-top: 5px;">
+            <van-tag
+              v-for="(tag, index) in renderExtraFields!(offerData.extraFields!, ['country', 'degree', 'lessonCount', 'homeworkCount'])"
+              :key="index"
+              style="margin: 5px 4px 5px 0"
+              type="primary"
+            >
+              {{ tag }}
+            </van-tag>
+          </div>
         </div>
       </div>
       <div class="demand-detail" v-if="demandDetail">
@@ -151,13 +151,15 @@
           @click="showCouponList = true"
         />
       </van-cell-group>
-      <van-cell-group inset style="margin-top: 10px;" v-if="!balanceEnough">
-        <van-cell :title="'余额优先: ' + currencyStrFormat(walletStore.walletAccount.balance)" clickable @click="paymentMethod = 'wechatPay'">
-          <template #right-icon>
-            <van-radio name="wechatPay" v-model="balanceFirst" />
-          </template>
-        </van-cell>
-      </van-cell-group>
+      <van-radio-group v-model="balanceFirst">
+        <van-cell-group inset style="margin-top: 10px;" v-if="!balanceEnough">
+          <van-cell :title="'余额优先: ' + currencyStrFormat(walletStore.walletAccount.balance)" clickable @click="handleToggleBalanceFirst">
+            <template #right-icon>
+              <van-radio name="false" />
+            </template>
+          </van-cell>
+        </van-cell-group>
+      </van-radio-group>
       <van-radio-group v-model="paymentMethod">
         <van-cell-group size="large" inset style="margin-top: 10px;">
           <van-cell clickable @click="paymentMethod = 'alipay'">
@@ -223,6 +225,14 @@ const paymentStore = usePaymentStore()
 
 const { offerData, selectedCoupon, paymentMethod, balanceFirst } = storeToRefs(paymentStore)
 
+const handleToggleBalanceFirst = () => {
+  if (balanceFirst.value === 'true') {
+    balanceFirst.value = 'false'
+  } else {
+    balanceFirst.value = 'true'
+  }
+}
+
 const balanceEnough = computed(() => {
   return currency(walletStore.walletAccount.balance).subtract(paymentStore.customerViewPrice).value >= 0
 })
@@ -231,7 +241,7 @@ if (balanceEnough.value) {
   paymentMethod.value = 'balance'
 } else {
   paymentMethod.value = 'alipay'
-  balanceFirst.value = true
+  balanceFirst.value = 'true'
 }
 
 const renderExtraFields: Function = renderPriceExtraFields(offerData.value.businessType)
@@ -278,7 +288,7 @@ const onSubmitOrder = () => {
     
     switch (paymentMethod.value) {
       case 'alipay':
-        alipayTradeWapPay(paymentStore.orderInfo.id, false).then(res => {
+        alipayTradeWapPay(paymentStore.orderInfo.id, balanceFirst.value === 'true').then(res => {
           const paymentUrl = responseUnwrapper(res)
           if (paymentUrl) {
             formUrl.value = paymentUrl
@@ -303,7 +313,11 @@ const onSubmitOrder = () => {
   }
 }
 .tutor-info {
+  width: 90vw;
+  margin: 10px auto;
+  background-color: white;
   padding: 10px;
+  border-radius: 15px;
   .education-info {
     font-size: 14px; 
     color: var(--el-text-color-primary);

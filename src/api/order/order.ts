@@ -152,3 +152,12 @@ export function demandGetDemandPage(
     }
   })
 }
+
+export function demandGetOfferCount(demandIds: string[]): Promise<ResponseWrapper<{[index: string]: string}>> {
+  return httpRequest.get({
+    url: `/order/custom-offer/offer-count-by-demand`,
+    params: {
+      demandIds
+    }
+  })
+}

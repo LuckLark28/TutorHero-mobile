@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import type { Demand, Order, PageDTO } from '@/model'
-import { demandGetDemandPage, demandGetDemandCount } from '@/api'
+import { demandGetDemandPage, demandGetDemandCount, demandGetOfferCount } from '@/api'
 import { responseUnwrapper } from '@/utils/common'
 
 export const useDemandManageStore = defineStore({
@@ -15,7 +15,7 @@ export const useDemandManageStore = defineStore({
     },
     demandStatus: '',
     currentDemandData: <Demand>{},
-    currentDemandOrder: <Order>{},
+    currentDemandOrder: <Order | undefined>{},
   }),
   getters: {
     totalDemandCount(): number {
@@ -34,6 +34,15 @@ export const useDemandManageStore = defineStore({
           this.demandList.push(e) 
         })
         this.total = parseInt(data.total)
+        if (data.list.length > 0) {
+          const offerCountRes = await demandGetOfferCount(data.list.map(e => e.id))
+          const offerCountData = responseUnwrapper(offerCountRes)
+          if (offerCountData) {
+            this.demandList.forEach(e => {
+              e.offerCount = offerCountData[e.id] || '0'
+            })
+          }
+        }
       }
     },
     async loadDemandCount() {
@@ -47,6 +56,10 @@ export const useDemandManageStore = defineStore({
       this.demandList = []
       this.pageDTO.pageNum = 0
       await this.loadTableData()
+    },
+    setDemandData(demand: Demand) {
+      this.currentDemandData = demand
+      this.currentDemandOrder = undefined
     }
   }
 })

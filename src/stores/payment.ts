@@ -10,7 +10,7 @@ export const usePaymentStore = defineStore({
     offerData: <CustomOffer>{},
     couponToUse: <CouponUserMap>{},
     orderInfo: <Order>{},
-    balanceFirst: true,
+    balanceFirst: 'true',
     selectedCoupon: <CouponUserMap>{},
     paymentMethod: <'alipay' | 'wechatPay' | 'balance'>'alipay'
   }),

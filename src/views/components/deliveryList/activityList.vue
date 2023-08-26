@@ -7,7 +7,7 @@
         :finished="finished"
         @load="onLoad"
       >
-        <div class="delivery-card" v-for="(delivery,index) in activityList" :key="index">
+        <div class="delivery-card" v-for="(delivery,index) in deliveryList" :key="index">
           <p>{{ delivery.content }}</p>
           <van-divider>相关附件</van-divider>
           <template v-for="(attachment, index) in delivery.attachments" :key="index">
@@ -42,9 +42,7 @@
         </div>
       </van-list>
     </van-pull-refresh>
-    <van-empty v-if="activityList.length === 0" description="暂无交付">
-      <van-button round type="primary" style="width: 200px" @click="handleToChat">催进度</van-button>
-    </van-empty>
+    <van-empty v-if="activityList.length === 0" description="暂无交付" />
   </div>
 </template>
 
@@ -53,23 +51,25 @@ import { ref } from 'vue';
 import type { OrderActivity } from '@/model';
 import { tsToFamiliarStr } from '@/utils/timeUtils';
 import { getAssetsFile, getFileType, mapFileTypeToDefaultIcon } from '@/utils/file';
-import { activityGetActivities, userGetUserBasicInfo } from '@/api'
+import { activityGetActivities } from '@/api'
 import { fileNameEllipsis, responseUnwrapper, newWindowTo} from '@/utils/common';
 import { useDemandManageStore } from '@/stores/demandStore';
 import { mapFileNameToMimeType } from '@/utils/file';
 import { showImagePreview } from 'vant';
-import { useRouterStore } from '@/stores/routerStore';
-import { useIMStore } from '@/stores/imStore';
+import { computed } from 'vue';
+import { ActivityType } from '@/constants/activity';
 
 const demandManageStore = useDemandManageStore()
-const routerStore = useRouterStore()
-const imStore = useIMStore()
 
 const finished = ref(false)
 const loading = ref(false)
 const refreshing = ref(false)
 
 const activityList = ref<OrderActivity[]>([])
+
+const deliveryList = computed(() => {
+  return activityList.value.filter(activity => activity.type === ActivityType.DELIVERY)
+})
 
 const onLoad = () => {
   if (demandManageStore.currentDemandData.orderId) {
@@ -84,23 +84,6 @@ const onLoad = () => {
       }
     })
   }
-}
-
-const handleToChat = () => {
-  if (routerStore.pageHistory.includes('chatroom')) {
-    routerStore.backToLastPage()
-    return
-  }
-  userGetUserBasicInfo(demandManageStore.currentDemandOrder.tutorInfo!.id).then((res) => {
-    const data = responseUnwrapper(res)
-    if (data) {
-      // currentSelectedUserId.value = conversation.targetId
-      imStore.setCurrentUser(data)
-      // emits('changeConversation')
-      routerStore.pageHistory.push('activity-chatroom');
-    }
-  })
-
 }
 
 </script>

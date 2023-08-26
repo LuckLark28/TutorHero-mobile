@@ -8,13 +8,13 @@
       class="nav-bar"
       fixed
     />
-    <div class="nav-page__content">
+    <div class="nav-page__content" style="overflow: hidden;">
       <van-tabs :background="'#409eff'" title-active-color="white" color="white" title-inactive-color="white" sticky offset-top="76px" v-model:active="activeTab" swipeable>
         <van-tab title="交付记录" name="3" v-if="currentDemandData.orderId">
           <activityList />
         </van-tab>
         <van-tab title="需求详情" name="1">
-          <div style="margin-bottom: calc(30px + env(safe-area-inset-bottom));">
+          <div style="height: calc(100vh - 120px - env(safe-area-inset-bottom) - env(safe-area-inset-top)); overflow: auto;">
             <div class="demand-detail">
               <van-divider>需求描述</van-divider>
               <van-text-ellipsis
@@ -26,11 +26,13 @@
               <van-divider>相关附件</van-divider>
               <template v-for="(image, index) in currentDemandData.fileUrls" :key="index">
                 <van-image
-                  v-if="getFileType(image) === 'image'"
                   :src="image"
                   fit="cover"
                   width="65"
                   height="65"
+                  @click="handleClickFile(image)"
+                  style="margin-right: 5px;"
+                  v-if="(isSafari && getFileType(image) === 'pdf') || getFileType(image) === 'image'"
                 />
                 <van-image
                   v-else
@@ -38,7 +40,9 @@
                   fit="cover"
                   width="65"
                   height="65"
+                  @click="newWindowTo(image)"
                 />
+                <p>{{ fileNameEllipsis(image, 3) }}</p>
               </template>
               <van-empty
                 :image="getAssetsFile('static/empty-image.png')" 
@@ -72,8 +76,22 @@
     <transition name="right-to-left">
       <offerDetailView v-if="routerStore.pageHistory.includes('offer-detail')" />
     </transition>
-    <van-submit-bar :tip="currentDemandOrder.status === '交付待确认' ? `订单将于 ${tsToStr(autoConfirmTime)} 自动确认完成, 如有问题，请点击需要修改` : ''" button-color="#f56c6c" button-text="订单完成" @submit="handleFinishOrder" v-if="currentDemandOrder && ['进行中', '交付待确认', '待修改'].includes(currentDemandOrder.status)">
-      <van-button type="primary" round class="finish-btn" v-if="demandManageStore.currentDemandOrder.status === '交付待确认'">需要修改</van-button>
+    <van-submit-bar 
+      :tip="currentDemandOrder.status === '交付待确认' ? `订单将于 ${tsToStr(autoConfirmTime)} 自动确认完成, 如有问题，请点击需要修改` : ''" 
+      button-color="#f56c6c" 
+      button-text="订单完成" 
+      @submit="handleFinishOrder" 
+      v-if="currentDemandOrder && ['进行中', '交付待确认', '待修改'].includes(currentDemandOrder.status) && routerStore.lastPage === 'demand-detail'"
+    >
+      <van-button 
+        type="primary" 
+        round 
+        class="finish-btn" 
+        v-if="demandManageStore.currentDemandOrder!.status === '交付待确认'"
+        @click="handleNeedRevision"
+      >
+        需要修改
+      </van-button>
       <van-button type="primary" round class="finish-btn" v-else @click="handleToChat">催进度</van-button>
     </van-submit-bar>
     <transition name="right-to-left">
@@ -88,16 +106,19 @@ import { useRouterStore } from '@/stores/routerStore';
 import { useDemandManageStore } from '@/stores/demandStore';
 import { storeToRefs } from 'pinia';
 import { getAssetsFile, getFileType, mapFileNameToMimeType, mapFileTypeToDefaultIcon } from '@/utils/file';
-import { demandGetDemand, orderCloseOrder, orderGetAutoConfirmTime, orderGetOrderDetail, userGetUserBasicInfo } from '@/api';
-import { responseUnwrapper } from '@/utils/common';
+import { activityCreateActivity, demandGetDemand, orderCloseOrder, orderGetAutoConfirmTime, orderGetOrderDetail, userGetUserBasicInfo } from '@/api';
+import { fileNameEllipsis, newWindowTo, responseUnwrapper } from '@/utils/common';
 import { badgetStrMap } from '@/constants/demand'
 import { tsToStr } from '@/utils/timeUtils';
 import offerListView from '@/views/components/offerList/offerList.vue';
 import offerDetailView from '@/views/components/offerList/offerDetail.vue';
 import activityList from '@/views/components/deliveryList/activityList.vue';
-import { showConfirmDialog } from 'vant';
+import { showConfirmDialog, showImagePreview, showSuccessToast } from 'vant';
 import chatroom from '@/views/sharedViews/chatroom/chatroom.vue';
 import { useIMStore } from '@/stores/imStore';
+import { ActivityType } from '@/constants/activity';
+import { useLoginStore } from '@/stores/loginStore';
+import { computed } from 'vue';
 
 const demandManageStore = useDemandManageStore()
 const { currentDemandData, currentDemandOrder } = storeToRefs(demandManageStore)
@@ -153,7 +174,7 @@ message:
 })
   .then(() => {
     // on confirm
-    orderCloseOrder(currentDemandOrder.value.id).then(res => {
+    orderCloseOrder(currentDemandOrder.value!.id).then(res => {
       const data = responseUnwrapper(res)
       if (data) {
         routerStore.backToLastPage()
@@ -168,7 +189,7 @@ const handleToChat = () => {
     routerStore.backToLastPage()
     return
   }
-  userGetUserBasicInfo(demandManageStore.currentDemandOrder.tutorInfo!.id).then((res) => {
+  userGetUserBasicInfo(demandManageStore.currentDemandOrder!.tutorInfo!.id).then((res) => {
     const data = responseUnwrapper(res)
     if (data) {
       // currentSelectedUserId.value = conversation.targetId
@@ -177,8 +198,48 @@ const handleToChat = () => {
       routerStore.pageHistory.push('activity-chatroom');
     }
   })
-
 }
+
+const handleClickFile = (file: string) => {
+  if (getFileType(file) === 'image') {
+    showImagePreview({
+      images: currentDemandData.value.fileUrls.filter(e => {
+        return getFileType(e) === 'image'
+      }),
+      startPosition: 0,
+    });
+  } else {
+    newWindowTo(file)
+  }
+}
+
+const loginStore = useLoginStore()
+const handleNeedRevision = () => {
+  showConfirmDialog({
+    title: '订单需要修改',
+    message:
+      '此操作会让订单转化为「待交付」状态，修改意见请通过聊天室发送给Tutor～',
+    confirmButtonText: '确认要修改',
+  })
+    .then(() => {
+      // on confirm
+      const payload = {
+          orderId: demandManageStore.currentDemandOrder!.id,
+          content: 'app 自动: 交付需要修改',
+          attachments: [],
+          type: ActivityType.REVISION,
+          messageSenderId: loginStore.userInfo.id
+        }
+        activityCreateActivity(payload).then(() => {
+          showSuccessToast('成功修改订单为「待交付」状态，修改意见请从聊天室发送给Tutor吧～')
+        })
+    })
+    .catch(() => { });
+}
+
+const isSafari = computed(() => {
+  return /Safari/.test(navigator.userAgent) && /Apple Computer/.test(navigator.vendor)
+})
 
 </script>
 

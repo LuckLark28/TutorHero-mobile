@@ -28,7 +28,6 @@
           <demandCard
             v-for="(demand, index) in demandManageStore.demandList"
             :key="index"
-            @click="handleShowDemandDeatil(demand)"
             :demand="demand"
           />
         </van-list>
@@ -36,6 +35,9 @@
     </div>
     <transition name="right-to-left">
       <demandDetail v-if="routerStore.pageHistory.includes('demand-detail')" />
+    </transition>
+    <transition name="right-to-left">
+      <ratePageVue v-if="routerStore.pageHistory.includes('demand-rate')" />
     </transition>
   </div>
 </template>
@@ -45,10 +47,10 @@ import { showLoadingToast } from 'vant';
 import { ref } from 'vue';
 import { useRouterStore } from '@/stores/routerStore';
 import { useDemandManageStore } from '@/stores/demandStore';
-import type { Demand } from '@/model';
 import { demandStatusList } from '@/constants/demand'
 import demandCard from './demandCard.vue';
 import demandDetail from './demandDetail.vue';
+import ratePageVue from '@/views/components/orderRate/ratePage.vue';
 
 const demandManageStore = useDemandManageStore()
 
@@ -93,12 +95,6 @@ const onRefresh = () => {
     loading.value = false
   })
 };
-
-const handleShowDemandDeatil = (demand: Demand) => {
-  demandManageStore.currentDemandData = demand
-  routerStore.pageHistory.push('demand-detail')
-  // demandDetailVisible.value = true
-}
 
 const naviBackgroundColor = '#409eff'
 const routerStore = useRouterStore()
