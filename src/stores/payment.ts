@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import type { CouponUserMap, CustomOffer, Order } from '@/model'
 import currency from 'currency.js'
-import { alipayTradeWapPay, orderCreateOrderByOffer } from '@/api'
+import { orderCreateOrderByOffer } from '@/api'
 import { responseUnwrapper } from '@/utils/common'
 
 export const usePaymentStore = defineStore({

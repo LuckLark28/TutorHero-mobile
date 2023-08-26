@@ -13,7 +13,7 @@
         </van-badge>
         <div class="section-title">新的报价</div>
       </div>
-      <div class="section-card">
+      <div class="section-card" @click="handleClickNewDeliveryList">
         <van-badge :show-zero="false" :content="imStore.unreadActivityCount">
           <van-icon name="gift-o" size="30" color="#409eff" />
         </van-badge>
@@ -96,7 +96,39 @@
           fixed
         />
         <div class="nav-page__content">
-
+          <div class="delivery-card" v-for="(delivery,index) in deliveryList" :key="index">
+            <p>{{ delivery.content }}</p>
+            <van-divider>相关附件</van-divider>
+            <template v-for="(attachment, index) in delivery.attachments" :key="index">
+              <van-image
+                v-if="getFileType(attachment) === 'image'"
+                :src="attachment"
+                fit="cover"
+                width="65"
+                height="65"
+                @click="showImagePreview(delivery.attachments!)"
+              />
+              <van-image
+                v-else
+                :src="mapFileTypeToDefaultIcon(mapFileNameToMimeType(attachment))"
+                fit="cover"
+                width="65"
+                height="65"
+                @click="newWindowTo(attachment)"
+              />
+              <p>{{ fileNameEllipsis(attachment.split('/')[attachment.split('/').length - 1], 3) }}</p>
+            </template>
+            <van-empty
+              :image="getAssetsFile('static/empty-image.png')" 
+              image-size="80" 
+              description="没有其他附件" 
+              v-if="delivery.attachments === undefined || delivery.attachments.length === 0" style="padding: 0;"
+            />
+            <p style="text-align: right; color: var(--el-text-color-secondary);">
+              {{ tsToFamiliarStr(delivery.timeCreated!, true) }}
+              <van-tag type="primary">{{ deliveryList.length - index }}</van-tag>
+            </p>
+          </div>
         </div>
       </div>
     </transition>
@@ -111,15 +143,18 @@ import { ref } from 'vue';
 import { useRouterStore } from '@/stores/routerStore';
 import { useIMStore } from '@/stores/imStore'
 import { storeToRefs } from 'pinia';
-import { responseUnwrapper, stringEllipsis } from '@/utils/common';
+import { fileNameEllipsis, newWindowTo, responseUnwrapper, stringEllipsis } from '@/utils/common';
 import { tsToFamiliarStr } from '@/utils/timeUtils';
 import chatroom from './chatroom.vue';
 import { userGetUserBasicInfo, userGetPublicInfos, imGetOnlineStatus, offerGetUnreadCount, activityGetUnreadCount } from '@/api';
 import type { IAReceivedConversation } from '@rongcloud/imlib-next';
 import offerListView from '@/views/components/offerList/offerList.vue';
-import type { UserBaseInfo } from '@/model';
+import type { OrderActivity, UserBaseInfo } from '@/model';
 import offerDetail from '@/views/components/offerList/offerDetail.vue';
 import * as RongIMLib from '@rongcloud/imlib-next';
+import { activityGetDeiveryListByLoggedInUser } from '@/api'
+import { getAssetsFile, getFileType, mapFileNameToMimeType, mapFileTypeToDefaultIcon } from '@/utils/file';
+import { showImagePreview } from 'vant';
 
 const routerStore = useRouterStore()
 const imStore = useIMStore()
@@ -128,6 +163,18 @@ const { conversationList, userIdUserMap, userIdIsOnlineMap } = storeToRefs(imSto
 
 const handleClickNewOffers = () => {
   routerStore.pageHistory.push('offer-list')
+}
+
+const deliveryList = ref<OrderActivity[]>([])
+const handleClickNewDeliveryList = () => {
+  activityGetDeiveryListByLoggedInUser().then(res => {
+    const data = responseUnwrapper(res)
+    if (data) {
+      deliveryList.value = data
+      routerStore.pageHistory.push('delivery-list')
+      imStore.unreadActivityCount = 0
+    }
+  })
 }
 
 const handleClickConversation = (index: number, conversation: IAReceivedConversation) => {
@@ -282,6 +329,16 @@ activityGetUnreadCount().then(res => {
     display: flex;
     font-size: 16px;
     color: gray;
+  }
+}
+.delivery-card {
+  background-color: white;
+  padding: 20px;
+  border-radius: 20px;
+  box-shadow: 1px 1px 2px 1px #ccc;
+  margin: 0 10px 10px;
+  p {
+    margin: 0;
   }
 }
 </style>

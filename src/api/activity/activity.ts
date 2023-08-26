@@ -25,3 +25,9 @@ export function activityGetUnreadCount(): Promise<ResponseWrapper<string>> {
     url: `/activity/unread-delivery-count`
   })
 }
+
+export function activityGetDeiveryListByLoggedInUser(): Promise<ResponseWrapper<OrderActivity[]>> {
+  return httpRequest.get({
+    url: `/activity/delivery-list`
+  })
+}
