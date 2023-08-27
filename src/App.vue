@@ -51,11 +51,14 @@ import { imGetOnlineStatus, userGetPublicInfos } from './api';
 import { responseUnwrapper } from './utils/common';
 import type { UserBaseInfo } from './model';
 import { useDemandManageStore } from './stores/demandStore';
-
+import { useGlobalStaticStore } from './stores/globalStaticConfig';
 
 const loginStore = useLoginStore()
 const routerStore = useRouterStore()
 const demandManageStore = useDemandManageStore()
+const globalStaticStore = useGlobalStaticStore()
+
+globalStaticStore.loadGlobalStatic()
 
 const { tabPage } = storeToRefs(routerStore)
 

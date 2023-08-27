@@ -26,13 +26,9 @@
     </div>
     <div class="conversation-list">
       <div :id="'conversation-' + index" class="converation-cell" v-for="(conversation, index) in conversationList" :key="index" @click="handleClickConversation(index, conversation)">
-        <div style="width: 50px">
-          <van-badge is-dot :type="userIdIsOnlineMap.get(conversation.targetId) ? 'primary' : 'info'">
-            <div style="border-radius: 8px; overflow: hidden; width: 42px; height: 42px;">
-              <van-image fit="contain" :size="32" :src="userIdUserMap.get(conversation.targetId)?.avatar" />
-            </div>
-          </van-badge>
-        </div>
+        <van-badge is-dot :type="userIdIsOnlineMap.get(conversation.targetId) ? 'primary' : 'info'">
+          <van-image fit="cover" width="50px" height="50px" style="border-radius: 8px; overflow: hidden;" :src="userIdUserMap.get(conversation.targetId)?.avatar" />
+        </van-badge>
         <div style="margin-left: 0.5rem; width: 100%">
           <div class="conversation-title">
             <div class="conversation-name">
@@ -110,12 +106,6 @@
                 <p style="color: var(--el-text-color-secondary); margin-top: 10px;">
                   {{ tsToFamiliarStr(delivery.timeCreated!, true) }}
                 </p>
-                <!-- <div class="education-info">
-                  {{ offerData.tutorBasicInfo.highestEducation.universityBasicInfo.chineseName }}
-                  -
-                  {{ offerData.tutorBasicInfo.highestEducation.degree }}
-                  <van-tag type="warning" plain>已认证</van-tag>
-                </div> -->
               </van-col>
             </van-row>
             <van-divider>交付内容</van-divider>
@@ -346,7 +336,7 @@ activityGetUnreadCount().then(res => {
     display: flex;
     justify-content: space-between;
     .conversation-name {
-      font-size: 16px;
+      font-size: 18px;
       font-weight: 600;
       line-height: 16px;
     }

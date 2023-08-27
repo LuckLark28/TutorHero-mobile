@@ -12,3 +12,5 @@ export * from './order'
 export * from './payment/payment'
 
 export * from './activity/activity'
+
+export * from './nacosConfig/nacosConfig'

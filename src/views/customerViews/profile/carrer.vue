@@ -2,10 +2,16 @@
   <div>
     <div class="promotion-statistics">
       <div>
-        <span style="font-size: 20px;">{{ applicationStatistics.offerCount }}</span>个
+        <span style="font-size: 30px;">{{ jobCount }}</span>个
         <p>在招岗位</p>
       </div>
     </div>
+    <van-divider>可以获得什么结果？</van-divider>
+    <ul style="line-height: 24px;">
+      <li>1. 真实企业级项目经验，导师一对一带教实习项目</li>
+      <li>2. 高质量项目报告及产出文件</li>
+      <li>3. 走人事，有推荐信，支持背调</li>
+    </ul>
     <van-divider>什么样的同学适合？</van-divider>
     <ul style="line-height: 24px;">
       <li>1. 需要做硕士申请的<span style="color: red;">软背景提升</span>（付费实习/科研）</li>
@@ -25,12 +31,11 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { useGlobalStaticStore } from '@/stores/globalStaticConfig';
+import { storeToRefs } from 'pinia';
 
-const applicationStatistics = ref({
-  offerCount: 0,
-  applicationCount: 0
-})
+const globalStaticStore = useGlobalStaticStore()
+const { jobCount } = storeToRefs(globalStaticStore)
 
 </script>
 
