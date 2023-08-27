@@ -97,6 +97,28 @@
         />
         <div class="nav-page__content">
           <div class="delivery-card" v-for="(delivery,index) in deliveryList" :key="index">
+            <van-row :gutter="20">
+              <van-col :span="5">
+                <div>
+                  <van-image fit="cover" :src="userIdMap.get(delivery.messageSenderId)?.avatar" width="60" height="60" radius="10px" />
+                </div>
+              </van-col>
+              <van-col :span="18" :offset="0">
+                <h3 style="color: black; margin: 0;">
+                  {{ userIdMap.get(delivery.messageSenderId)?.nickname }}
+                </h3>
+                <p style="color: var(--el-text-color-secondary); margin-top: 10px;">
+                  {{ tsToFamiliarStr(delivery.timeCreated!, true) }}
+                </p>
+                <!-- <div class="education-info">
+                  {{ offerData.tutorBasicInfo.highestEducation.universityBasicInfo.chineseName }}
+                  -
+                  {{ offerData.tutorBasicInfo.highestEducation.degree }}
+                  <van-tag type="warning" plain>已认证</van-tag>
+                </div> -->
+              </van-col>
+            </van-row>
+            <van-divider>交付内容</van-divider>
             <p>{{ delivery.content }}</p>
             <van-divider>相关附件</van-divider>
             <template v-for="(attachment, index) in delivery.attachments" :key="index">
@@ -124,10 +146,9 @@
               description="没有其他附件" 
               v-if="delivery.attachments === undefined || delivery.attachments.length === 0" style="padding: 0;"
             />
-            <p style="text-align: right; color: var(--el-text-color-secondary);">
-              {{ tsToFamiliarStr(delivery.timeCreated!, true) }}
+            <div style="text-align: right;">
               <van-tag type="primary">{{ deliveryList.length - index }}</van-tag>
-            </p>
+            </div>
           </div>
         </div>
       </div>
@@ -166,15 +187,26 @@ const handleClickNewOffers = () => {
 }
 
 const deliveryList = ref<OrderActivity[]>([])
+const userIdMap = ref(new Map<string, UserBaseInfo>())
 const handleClickNewDeliveryList = () => {
   activityGetDeiveryListByLoggedInUser().then(res => {
     const data = responseUnwrapper(res)
     if (data) {
       deliveryList.value = data
-      routerStore.pageHistory.push('delivery-list')
-      imStore.unreadActivityCount = 0
+      userGetPublicInfos(data.map(item => item.messageSenderId)).then(res => {
+        const userData = responseUnwrapper(res)
+        if (userData) {
+          userData.forEach((e) => {
+            userIdMap.value.set(e.id, e)
+          })
+          console.log(userIdMap);
+          routerStore.pageHistory.push('delivery-list')
+          imStore.unreadActivityCount = 0
+        }
+      })
     }
   })
+  
 }
 
 const handleClickConversation = (index: number, conversation: IAReceivedConversation) => {
