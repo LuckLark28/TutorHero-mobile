@@ -1,5 +1,5 @@
 <template>
-  <div class="nav-page" ref="navPage">
+  <div class="nav-page" ref="navPage" v-touch:swipe.right="routerStore.backToLastPage" v-on:touchmove.stop>
     <van-nav-bar
       left-text="返回"
       left-arrow
@@ -17,7 +17,7 @@
       </template>
     </van-nav-bar>
     <!-- <div class="nav-page__content" style="overflow: hidden;"> -->
-    <ul class="chat-thread" ref="chatThreadRef" id="chat-thread" @touchmove.stop>
+    <ul class="chat-thread" ref="chatThreadRef" id="chat-thread">
       <div v-if="!hasMore && messages.length > 0" style="text-align: center">
         -- 聊天记录到头啦～ --
       </div>
@@ -429,6 +429,11 @@ setInterval(() => {
   chatTimeLoad.value = false
   chatTimeLoad.value = true
 }, 60000)
+
+const handleSwipeLeft = () => {
+  console.log('========');
+  
+}
 
 </script>
 

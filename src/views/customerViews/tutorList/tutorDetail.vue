@@ -1,5 +1,5 @@
 <template>
-  <div id="wrapper" class="nav-page">
+  <div id="wrapper" class="nav-page" v-touch:swipe.right="routerStore.backToLastPage" v-on:touchmove.stop>
     <van-nav-bar
       left-text="返回"
       left-arrow
@@ -31,9 +31,9 @@
           </van-col>
           <van-col :span="18">
             <h2 class="nickname">{{ tutor.nickname }}</h2>
-            <p class="education">
-              {{ educations[0]?.universityBasicInfo.chineseName }} - {{ DEGREE_MAP[educations[0]?.degree] }}
-              <van-tag plain type="warning" v-if="educations[0]?.verified === 1">已认证</van-tag>
+            <p class="education" v-if="highestEducation.id">
+              {{ highestEducation.universityBasicInfo.chineseName }} - {{ highestEducation.degree }}
+              <van-tag plain type="warning" v-if="highestEducation.verified === 1">已认证</van-tag>
               <van-tag plain v-else>未认证</van-tag>
             </p>
           </van-col>
@@ -119,41 +119,37 @@
                     <!-- <div class="review-user-from">{{ review.customerInfo.country }}</div> -->
                   </van-col>
                 </van-row>
-                <van-row>
-                  <van-col :span="21" :offset="2">
-                    <div class="review-comment" v-if="review.rateType === RateTypeEnum.FIRST">
+                <div class="review-comment" v-if="review.rateType === RateTypeEnum.FIRST">
+                  {{ review.content === '' ? '该用户没有填写文字评价' : review.content }}
+                </div>
+                <div class="review-comment" v-else>用户未按时填写评价，系统默认好评</div>
+                <div
+                  style="display: flex; margin-top: 1rem"
+                  v-if="review.rateType === RateTypeEnum.SECOND"
+                >
+                  <van-image
+                    width="45px"
+                    height="45px"
+                    :src="review.customerInfo.avatar"
+                    fit="cover"
+                    radius="10"
+                  />
+                  <div style="margin-left: 0.5rem">
+                    <div>
+                      {{ review.customerInfo.nickname }}
+                      <van-tag type="danger" plain>买家追评</van-tag>
+                    </div>
+                    <van-rate
+                      v-model="review.score"
+                      color="#ffd21e"
+                      void-icon="star"
+                      void-color="#eee"
+                    />
+                    <div class="review-comment">
                       {{ review.content === '' ? '该用户没有填写文字评价' : review.content }}
                     </div>
-                    <div class="review-comment" v-else>用户未按时填写评价，系统默认好评</div>
-                    <div
-                      style="display: flex; margin-top: 1rem"
-                      v-if="review.rateType === RateTypeEnum.SECOND"
-                    >
-                      <van-image
-                        width="45px"
-                        height="45px"
-                        :src="review.customerInfo.avatar"
-                        fit="cover"
-                        radius="10"
-                      />
-                      <div style="margin-left: 0.5rem">
-                        <div>
-                          {{ review.customerInfo.nickname }}
-                          <van-tag type="danger" plain>买家追评</van-tag>
-                        </div>
-                        <van-rate
-                          v-model="review.score"
-                          color="#ffd21e"
-                          void-icon="star"
-                          void-color="#eee"
-                        />
-                        <div class="review-comment">
-                          {{ review.content === '' ? '该用户没有填写文字评价' : review.content }}
-                        </div>
-                      </div>
-                    </div>
-                  </van-col>
-                </van-row>
+                  </div>
+                </div>
               </div>
               <div style="height: 50px;"></div>
             </van-list>
@@ -213,7 +209,7 @@ import { tsToStr } from '@/utils/timeUtils';
 
 const tutorProfileStore = useTutorProfileStore()
 tutorProfileStore.loadTutorCases()
-const { tutor, statistics, educations, cases, rates, isCollected } = storeToRefs(tutorProfileStore)
+const { tutor, statistics, highestEducation, cases, rates, isCollected } = storeToRefs(tutorProfileStore)
 
 const routerStore = useRouterStore()
 

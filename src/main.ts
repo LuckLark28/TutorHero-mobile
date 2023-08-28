@@ -10,13 +10,12 @@ import 'vant/lib/index.css';
 import { useRouterStore } from './stores/routerStore'
 import { useLoginStore } from './stores/loginStore';
 
-// import VueTouch from 'vue-touch'
+import Vue3TouchEvents from "vue3-touch-events";
 
 const app = createApp(App)
 
 app.use(createPinia())
-// app.use(VueTouch)
-// app.use(router)
+app.use(Vue3TouchEvents)
 
 app.mount('#app')
 

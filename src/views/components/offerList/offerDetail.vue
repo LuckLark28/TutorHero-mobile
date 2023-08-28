@@ -1,5 +1,5 @@
 <template>
-  <div class="nav-page">
+  <div class="nav-page" v-touch:swipe.right="routerStore.backToLastPage" v-on:touchmove.stop>
     <van-nav-bar
       left-text="返回"
       left-arrow

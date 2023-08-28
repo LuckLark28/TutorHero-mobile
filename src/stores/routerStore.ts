@@ -28,6 +28,8 @@ export const useRouterStore = defineStore('router', {
       }
     },
     backToLastPage() {
+      console.log('========');
+      
       this.pageHistory.pop()
     }
   },

@@ -67,7 +67,7 @@
       <chatroom v-if="routerStore.pageHistory.includes('chatroom')" />
     </transition>
     <transition name="right-to-left">
-      <div class="nav-page" v-if="routerStore.pageHistory.includes('offer-list')">
+      <div class="nav-page" v-touch:swipe.right="routerStore.backToLastPage" v-on:touchmove.stop v-if="routerStore.pageHistory.includes('offer-list')">
         <van-nav-bar
           left-text="返回"
           left-arrow
@@ -82,7 +82,7 @@
       </div>
     </transition>
     <transition name="right-to-left">
-      <div class="nav-page" v-if="routerStore.pageHistory.includes('delivery-list')">
+      <div class="nav-page" v-touch:swipe.right="routerStore.backToLastPage" v-on:touchmove.stop v-if="routerStore.pageHistory.includes('delivery-list')">
         <van-nav-bar
           left-text="返回"
           left-arrow
@@ -215,6 +215,7 @@ const handleClickConversation = (index: number, conversation: IAReceivedConversa
     if (data) {
       // currentSelectedUserId.value = conversation.targetId
       imStore.setCurrentUser(data)
+      
       // emits('changeConversation')
     }
   })
@@ -347,7 +348,7 @@ activityGetUnreadCount().then(res => {
     }
   }
   .conversation-content {
-    margin-top: 5px;
+    margin-top: 8px;
     display: flex;
     font-size: 16px;
     color: gray;

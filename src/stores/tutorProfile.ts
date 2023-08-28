@@ -1,13 +1,13 @@
 import { defineStore } from 'pinia'
 import type { Tutor, TutorEducation, TutorStatisticsInfo } from '@/model/user'
 import type { Case } from '@/model/university'
-import { caseGetPageByTutorId, rateGetRatePage, tutorGetTutorEducation, tutorGetTutorStatistics } from '@/api'
+import { caseGetPageByTutorId, rateGetRatePage, tutorGetTutorEducation, tutorGetTutorHighestEducation, tutorGetTutorStatistics } from '@/api'
 import { responseUnwrapper } from '@/utils/common'
 
 export const useTutorProfileStore = defineStore('tutorProfile', {
   state: () => ({
     tutor: <Tutor>{},
-    educations: <TutorEducation[]>[],
+    highestEducation: <TutorEducation>{},
     statistics: <TutorStatisticsInfo>{
       rateCount: 5,
       averageRate: 4.9,
@@ -26,10 +26,10 @@ export const useTutorProfileStore = defineStore('tutorProfile', {
   actions: {
     setTutorProfile(tutor: Tutor) {
       this.tutor = tutor
-      tutorGetTutorEducation(tutor.id).then(res => {
+      tutorGetTutorHighestEducation(tutor.id).then(res => {
         const data = responseUnwrapper(res)
         if (data) {
-          this.educations = data
+          this.highestEducation = data
         }
       })
       tutorGetTutorStatistics(tutor.id).then(res => {
