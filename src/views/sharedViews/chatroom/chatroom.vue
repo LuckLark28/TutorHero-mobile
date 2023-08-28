@@ -89,13 +89,13 @@
       </div>
     </van-sticky>
     <transition name="right-to-left">
-      <tutorDetail v-if="routerStore.pageHistory.includes('tutor-detail')" />
+      <tutorDetail v-if="routerStore.lastPage === 'tutor-detail'" />
     </transition>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, nextTick, onMounted, onUnmounted } from 'vue';
 import { useIMStore } from '@/stores/imStore';
 import { useLoginStore } from '@/stores/loginStore';
 import { storeToRefs } from 'pinia';
@@ -103,10 +103,8 @@ import type { IAReceivedMessage } from '@rongcloud/imlib-next';
 import * as RongIMLib from '@rongcloud/imlib-next';
 import { responseUnwrapper } from '@/utils/common';
 import { tsToFamiliarStr } from '@/utils/timeUtils';
-import { nextTick } from 'vue';
 import { useRouterStore } from '@/stores/routerStore';
 import normalMessage from './components/normalMessage.vue';
-import { onMounted, onUnmounted } from 'vue';
 import type { IExpansionListenerData } from '@rongcloud/engine';
 import { ChatMessageType } from '@/config/im';
 import { useClickAway, useRect } from '@vant/use';
@@ -268,8 +266,6 @@ const getHistoryMessages = () => {
     if (res.data) {
       // 更新消息的已读状态
       res.data.list.forEach((ele) => {
-        console.log(ele);
-        
         if (ele.expansion?.readStatus === '0' && ele.senderUserId !== userInfo.id) {
           RongIMLib.updateMessageExpansion(
             {

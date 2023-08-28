@@ -144,7 +144,7 @@
       </div>
     </transition>
     <transition name="right-to-left">
-      <offerDetail v-if="routerStore.pageHistory.includes('offer-detail')" />
+      <offerDetail v-if="routerStore.pageHistory.includes('offer-detail') && routerStore.tabPage === 'chatroom'" />
     </transition>
   </div>
 </template>

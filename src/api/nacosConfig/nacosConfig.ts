@@ -5,6 +5,6 @@ const httpRequest = new HTTPRequest({})
 
 export function getGlobalStaticConfig(): Promise<ResponseWrapper<{[index: string]: number}>> {
   return httpRequest.get({
-    url: '/business/config'
+    url: '/business/config/ua'
   })
 }

@@ -1,5 +1,5 @@
 import { HTTPRequest } from '../request'
-import type { Case, CourseCategory, PageWrapper, ResponseWrapper } from '@/model'
+import type { Case, PageWrapper, ResponseWrapper } from '@/model'
 import type { OrderCaseDTO, OrderCaseQueryDTO } from './dto'
 
 const httpRequest = new HTTPRequest({})

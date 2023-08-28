@@ -247,7 +247,7 @@ const handleLogin = () => {
 }
 
 .roll-panel {
-  height: calc(100vh - 200px - 100px - 80px - 20px - 50px);
+  height: calc(100vh - 200px - 100px - 80px - 40px - 50px);
   overflow: hidden;
   margin:20px;
 }

@@ -146,3 +146,10 @@ export function tutorGetInviteCount(): Promise<ResponseWrapper<number>> {
     url: '/user/tutor/invite-count'
   })
 }
+
+export function tutorAddTutorWants(tutorId: string): Promise<ResponseWrapper<number>> {
+  return httpRequest.post({
+    url: '/user/tutor/tutor-wants',
+    params: { tutorId }
+  })
+}

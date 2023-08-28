@@ -32,8 +32,8 @@
           <van-col :span="18">
             <h2 class="nickname">{{ tutor.nickname }}</h2>
             <p class="education">
-              {{ educations[0].universityBasicInfo.chineseName }} - {{ DEGREE_MAP[educations[0].degree] }}
-              <van-tag plain type="warning" v-if="educations[0].verified === 1">已认证</van-tag>
+              {{ educations[0]?.universityBasicInfo.chineseName }} - {{ DEGREE_MAP[educations[0]?.degree] }}
+              <van-tag plain type="warning" v-if="educations[0]?.verified === 1">已认证</van-tag>
               <van-tag plain v-else>未认证</van-tag>
             </p>
           </van-col>
@@ -48,37 +48,37 @@
       />
       <div class="statistics-section">
         <van-row>
-          <van-col :span="10">
-            <div style="display: flex; justify-content: space-between; text-align: center;">
+          <van-col :span="12">
+            <div style="display: flex; justify-content: space-around; text-align: center;">
               <div>
                 <div class="tutor-value">{{ `${statistics.averageRate}(${statistics.rateCount})` }}</div>
                 <div class="tutor-label">综合评分</div>
               </div>
-              <div>
+              <!-- <div>
                 <div class="tutor-value">{{ statistics.collect }}</div>
                 <div class="tutor-label">收藏</div>
-              </div>
+              </div> -->
               <div>
                 <div class="tutor-value">{{ statistics.wants }}</div>
-                <div class="tutor-label">沟通想要</div>
+                <div class="tutor-label">感兴趣</div>
               </div>
             </div>
           </van-col>
-          <van-col :span="14" align="right">
+          <van-col :span="12" align="right">
             <van-button
               plain
               round
-              style="width: 50%; height: 30px;"
+              style="width: 70%; height: 30px;"
               type="primary"
               @click="handleToChat"
             >发消息</van-button>
-            <van-button
+            <!-- <van-button
               :plain="!isCollected"
               round 
               style="width: 30px; height: 30px; margin-left: 5%;" 
               type="primary"
               @click="handleCollect"
-            ><van-icon name="star-o" /></van-button>
+            ><van-icon name="star-o" /></van-button> -->
           </van-col>
         </van-row>
       </div>
@@ -88,12 +88,82 @@
             <caseCard :order-case="item" v-for="(item, index) in cases" class="case-card" :key="index" @click="handleOpenCase(item)" />
           </div>
         </van-tab>
-        <van-tab title="评价">
-          <rate :order-case="item" v-for="(item, index) in rates" :key="index" />
+        <van-tab :title="tutorProfileStore.rateTotalCount > 0 ? `评价(${tutorProfileStore.rateTotalCount})` : '评价'">
+          <van-pull-refresh v-model="rateRefreshing" @refresh="rateOnLoad">
+            <van-list
+              v-model:loading="rateLoading"
+              :finished="rateFinished"
+              @load="rateOnLoad"
+            >
+              <div v-for="(review) in rates" :key="review.id" class="single-rate">
+                <van-row class="review-user-info" :gutter="20">
+                  <van-col :span="3">
+                    <van-image
+                      width="50px"
+                      height="50px"
+                      :src="review.customerInfo.avatar"
+                      fit="cover"
+                      radius="10"
+                    />
+                  </van-col>
+                  <van-col :span="18">
+                    <div class="review-user-nickname">
+                      <h3>{{ review.customerInfo.nickname }}</h3>
+                    </div>
+                    <van-rate
+                      :model-value="review.rateType === RateTypeEnum.FIRST ? review.score : 5"
+                      color="#ffd21e"
+                      void-icon="star"
+                      void-color="#eee"
+                    />
+                    <!-- <div class="review-user-from">{{ review.customerInfo.country }}</div> -->
+                  </van-col>
+                </van-row>
+                <van-row>
+                  <van-col :span="21" :offset="2">
+                    <div class="review-comment" v-if="review.rateType === RateTypeEnum.FIRST">
+                      {{ review.content === '' ? '该用户没有填写文字评价' : review.content }}
+                    </div>
+                    <div class="review-comment" v-else>用户未按时填写评价，系统默认好评</div>
+                    <div
+                      style="display: flex; margin-top: 1rem"
+                      v-if="review.rateType === RateTypeEnum.SECOND"
+                    >
+                      <van-image
+                        width="45px"
+                        height="45px"
+                        :src="review.customerInfo.avatar"
+                        fit="cover"
+                        radius="10"
+                      />
+                      <div style="margin-left: 0.5rem">
+                        <div>
+                          {{ review.customerInfo.nickname }}
+                          <van-tag type="danger" plain>买家追评</van-tag>
+                        </div>
+                        <van-rate
+                          v-model="review.score"
+                          color="#ffd21e"
+                          void-icon="star"
+                          void-color="#eee"
+                        />
+                        <div class="review-comment">
+                          {{ review.content === '' ? '该用户没有填写文字评价' : review.content }}
+                        </div>
+                      </div>
+                    </div>
+                  </van-col>
+                </van-row>
+              </div>
+              <div style="height: 50px;"></div>
+            </van-list>
+          </van-pull-refresh>
         </van-tab>
-        <van-tab title="订单数据">
-          <rate :order-case="item" v-for="(item, index) in rates" :key="index" />
-        </van-tab>
+        <!-- <van-tab title="订单数据">
+          <div>
+
+          </div>
+        </van-tab> -->
       </van-tabs>
     </div>
     <van-action-sheet
@@ -126,7 +196,7 @@ import { ref } from 'vue';
 import { useTutorProfileStore} from '@/stores/tutorProfile'
 import { storeToRefs } from 'pinia';
 import caseCard from './components/caseCard.vue';
-import rate from './components/rate.vue';
+// import ratePage from '@/views/components/orderRate/ratePage.vue';
 import { getTopSafeArea, responseUnwrapper } from '@/utils/common'
 import { DEGREE_MAP } from '@/constants/tutor'
 import { onMounted } from 'vue';
@@ -135,10 +205,14 @@ import type { Case } from '@/model';
 import { showImagePreview } from 'vant';
 import { useRouterStore } from '@/stores/routerStore';
 import { useIMStore } from '@/stores/imStore';
-import { userGetUserBasicInfo } from '@/api';
+import { userGetUserBasicInfo, tutorAddTutorWants } from '@/api';
 import chatroom from '@/views/sharedViews/chatroom/chatroom.vue';
+import { getAssetsFile } from '@/utils/file';
+import { RateTypeEnum } from '@/constants/order';
+import { tsToStr } from '@/utils/timeUtils';
 
 const tutorProfileStore = useTutorProfileStore()
+tutorProfileStore.loadTutorCases()
 const { tutor, statistics, educations, cases, rates, isCollected } = storeToRefs(tutorProfileStore)
 
 const routerStore = useRouterStore()
@@ -156,6 +230,7 @@ const handleToChat = () => {
     if (data) {
       // currentSelectedUserId.value = conversation.targetId
       imStore.setCurrentUser(data)
+      tutorAddTutorWants(tutor.value.id)
       // emits('changeConversation')
       routerStore.pageHistory.push('chatroom');
     }
@@ -210,7 +285,7 @@ setTimeout(() => {
     for (let index = 0; index < caseContainer.children.length; index++) {
       const element = caseContainer.children[index] as HTMLElement;
       element.style.position = 'absolute'
-      if (leftColumnHeight < rightColumnHeight) {
+      if (leftColumnHeight <= rightColumnHeight) {
         element.style.left = '0'
         element.style.top = leftColumnHeight + 'px'
         leftColumnHeight += element.clientHeight + 5
@@ -229,6 +304,22 @@ const handleOpenCase = (caseItem: Case) => {
   selectedCase.value = caseItem
   casePopUpVisible.value = true
 }
+
+// 评价
+const rateRefreshing = ref(false)
+const rateLoading = ref(false)
+const rateFinished = ref(false)
+const rateOnLoad = () => {
+  rateLoading.value = true
+  tutorProfileStore.loadTutorRates().then(() => {
+    rateLoading.value = false
+    rateRefreshing.value = false
+    if (tutorProfileStore.rateTotalCount <= tutorProfileStore.ratePageNum * tutorProfileStore.ratePageSize) {
+      rateFinished.value = true
+    }
+  })
+}
+rateOnLoad()
 
 const showNavBarTitle = ref(false)
 onMounted(() => {
@@ -271,6 +362,24 @@ onMounted(() => {
     font-size: 12px;
     color: var(--el-text-color-regular);
     // font-weight: bold;
+  }
+}
+
+.single-rate {
+  background-color: white;
+  padding: 20px;
+  margin: 10px;
+  border-radius: 10px;
+  h3 {
+    margin: 0 0 5px 0;
+    font-size: 16px;
+    font-weight: 500;
+  }
+  .review-comment {
+    margin: 10px 0;
+    font-size: 14px;
+    line-height: 16px;
+    color: var(--el-color-info-dark-2);
   }
 }
 

@@ -10,7 +10,7 @@
       <h1>欢迎来到 TutorHero！</h1>
       <p style="color: gray;">未注册的邮箱将自动创建账号</p>
     </div>
-    <div class="justify-evenly">
+    <!-- <div class="justify-evenly">
       <div class="role-card" :class="{'role-card__selected': role === 'student'}" @click="role = 'student'">
         <van-image :src="getAssetsFile('static/buyer.svg')" width="80px" />
         <h3>留学生/买方</h3>
@@ -19,7 +19,7 @@
         <van-image :src="getAssetsFile('static/seller.svg')" width="100px" />
         <h3 class="role-card__title">Tutor/卖方</h3>
       </div>
-    </div>
+    </div> -->
     <div style="margin-top: 40px;">
       <van-form @submit="onSubmit">
         <van-cell-group inset>

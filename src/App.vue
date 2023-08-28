@@ -71,12 +71,14 @@ watch(tabPage, (newVal, oldVal) => {
   }
 })
 
-var vConsole = new VConsole();
-var dom = document.createElement('div');
-dom.addEventListener('touchstart', function(){
-    vConsole.show();
-}, false);
-document.body.appendChild(dom);
+if (import.meta.env.VITE_APP_BASE_NAME === 'dev') {
+  var vConsole = new VConsole();
+  var dom = document.createElement('div');
+  dom.addEventListener('touchstart', function(){
+      vConsole.show();
+  }, false);
+  document.body.appendChild(dom);
+}
 
 const showStartUp = ref(true)
 window.onload = () => {

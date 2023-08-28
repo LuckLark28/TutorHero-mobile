@@ -32,8 +32,11 @@
               <van-tag type="warning" plain>已认证</van-tag>
             </div>
             <van-space style="margin-top: 5px;">
-              <van-tag type="danger">综合评分 {{ tutorProfileStore.statistics.averageRate }}</van-tag>
-              <van-tag type="warning">{{ tutorProfileStore.statistics.wants + ' 人沟通想要～' }}</van-tag>
+              <van-tag type="danger" v-if="tutorProfileStore.statistics.rateCount > 0">
+                综合评分 {{ tutorProfileStore.statistics.averageRate }}
+              </van-tag>
+              <van-tag v-else>暂无评分</van-tag>
+              <van-tag type="warning" v-if="tutorProfileStore.statistics.wants > 0">{{ tutorProfileStore.statistics.wants + ' 人沟通想要～' }}</van-tag>
             </van-space>
           </van-col>
           <!-- <van-col :span="3">

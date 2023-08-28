@@ -19,12 +19,12 @@ export function rateGetRateByOrderId(orderId: string): Promise<ResponseWrapper<O
 }
 
 export function rateGetRatePage(
-  serviceGoodsId: string,
+  tutorId: string,
   page: number,
   size: number
 ): Promise<ResponseWrapper<PageWrapper<OrderRate>>> {
   return httpRequest.get({
-    url: '/order/rate/ua/page',
-    params: { serviceGoodsId, page, size }
+    url: '/order/rate/ua/page-by-tutor',
+    params: { tutorId, page, size }
   })
 }

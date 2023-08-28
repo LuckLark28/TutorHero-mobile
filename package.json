@@ -9,7 +9,8 @@
     "build-only": "vite build",
     "type-check": "vue-tsc --noEmit -p tsconfig.app.json --composite false",
     "lint": "eslint . --ext .vue,.js,.jsx,.cjs,.mjs,.ts,.tsx,.cts,.mts --fix --ignore-path .gitignore",
-    "format": "prettier --write src/"
+    "format": "prettier --write src/",
+    "deploy": "npm run build; zip -q -r -m dist.zip dist; scp ./dist.zip root@120.25.238.238:~/mobile"
   },
   "dependencies": {
     "@rongcloud/engine": "^5.8.2",
