@@ -28,3 +28,10 @@ export function rateGetRatePage(
     params: { tutorId, page, size }
   })
 }
+
+export function rateGetRateStatisticsByTutorId(tutorId: string): Promise<ResponseWrapper<{[index: string]: string}>> {
+  return httpRequest.get({
+    url: '/order/rate/ua/tutor-rate',
+    params: { tutorId }
+  })
+}

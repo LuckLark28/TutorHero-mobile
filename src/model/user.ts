@@ -76,7 +76,7 @@ export interface TutorEducation {
 export interface TutorStatisticsInfo {
   id: string
   rateCount: number // 评价数
-  averageRate: number
+  averageRate: string // 评分
   
   wants: number // 意向数
   collect: number // 收藏数

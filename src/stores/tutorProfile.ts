@@ -1,19 +1,14 @@
 import { defineStore } from 'pinia'
 import type { Tutor, TutorEducation, TutorStatisticsInfo } from '@/model/user'
 import type { Case } from '@/model/university'
-import { caseGetPageByTutorId, rateGetRatePage, tutorGetTutorEducation, tutorGetTutorHighestEducation, tutorGetTutorStatistics } from '@/api'
+import { caseGetPageByTutorId, rateGetRatePage, rateGetRateStatisticsByTutorId, tutorGetTutorEducation, tutorGetTutorHighestEducation, tutorGetTutorStatistics } from '@/api'
 import { responseUnwrapper } from '@/utils/common'
 
 export const useTutorProfileStore = defineStore('tutorProfile', {
   state: () => ({
     tutor: <Tutor>{},
     highestEducation: <TutorEducation>{},
-    statistics: <TutorStatisticsInfo>{
-      rateCount: 5,
-      averageRate: 4.9,
-      wants: 7,
-      collect: 81,
-    },
+    statistics: <TutorStatisticsInfo>{},
     cases: <Case[]>[],
     rates: <any[]>[],
     isCollected: false,
@@ -32,10 +27,17 @@ export const useTutorProfileStore = defineStore('tutorProfile', {
           this.highestEducation = data
         }
       })
+      rateGetRateStatisticsByTutorId(tutor.id).then(res => {
+        const data = responseUnwrapper(res)
+        if (data) {
+          this.statistics.averageRate = Number(data.average).toFixed(2)
+          this.statistics.rateCount = Number(data.count)
+        }
+      })
       tutorGetTutorStatistics(tutor.id).then(res => {
         const data = responseUnwrapper(res)
         if (data) {
-          this.statistics = data
+          this.statistics.wants = data.wants
         }
       })
     },
