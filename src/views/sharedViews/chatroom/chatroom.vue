@@ -174,7 +174,12 @@ const sendTextMessage = () => {
 // 点击发送文件的 + 号
 const sendFileVisible = ref(false)
 const inputAreaRef = ref()
-const sendFileSectionButtons = [{
+const sendFileSectionButtons: {
+  key: string
+  name: string
+  image?: string
+  icon?: string
+}[] = [{
 //   key: 'image',
 //   name: '图片/文件',
 //   icon: 'photo',
@@ -182,14 +187,14 @@ const sendFileSectionButtons = [{
   key: 'file',
   name: '图片/文件',
   image: 'static/folder.svg',
-}, {
-  key: 'phone',
-  name: '语音电话',
-  icon: 'phone',
-}, {
-  key: 'demand',
-  name: '需求',
-  icon: 'todo-list',
+// }, {
+//   key: 'phone',
+//   name: '语音电话',
+//   icon: 'phone',
+// }, {
+//   key: 'demand',
+//   name: '需求',
+//   icon: 'todo-list',
 }]
 const handleSelectFile = () => {
   sendFileVisible.value = true
@@ -429,11 +434,6 @@ setInterval(() => {
   chatTimeLoad.value = false
   chatTimeLoad.value = true
 }, 60000)
-
-const handleSwipeLeft = () => {
-  console.log('========');
-  
-}
 
 </script>
 

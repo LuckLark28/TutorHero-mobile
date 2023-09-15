@@ -144,7 +144,7 @@
       </div>
     </transition>
     <transition name="right-to-left">
-      <offerDetail v-if="routerStore.pageHistory.includes('offer-detail') && routerStore.tabPage === 'chatroom'" />
+      <offerDetailView v-if="routerStore.pageHistory.includes('offer-detail') && routerStore.tabPage === 'conversationList'" />
     </transition>
   </div>
 </template>
@@ -161,7 +161,7 @@ import { userGetUserBasicInfo, userGetPublicInfos, imGetOnlineStatus, offerGetUn
 import type { IAReceivedConversation } from '@rongcloud/imlib-next';
 import offerListView from '@/views/components/offerList/offerList.vue';
 import type { OrderActivity, UserBaseInfo } from '@/model';
-import offerDetail from '@/views/components/offerList/offerDetail.vue';
+import offerDetailView from '@/views/components/offerList/offerDetail.vue';
 import * as RongIMLib from '@rongcloud/imlib-next';
 import { activityGetDeiveryListByLoggedInUser } from '@/api'
 import { getAssetsFile, getFileType, mapFileNameToMimeType, mapFileTypeToDefaultIcon } from '@/utils/file';
@@ -183,17 +183,18 @@ const handleClickNewDeliveryList = () => {
     const data = responseUnwrapper(res)
     if (data) {
       deliveryList.value = data
-      userGetPublicInfos(data.map(item => item.messageSenderId)).then(res => {
-        const userData = responseUnwrapper(res)
-        if (userData) {
-          userData.forEach((e) => {
-            userIdMap.value.set(e.id, e)
-          })
-          console.log(userIdMap);
-          routerStore.pageHistory.push('delivery-list')
-          imStore.unreadActivityCount = 0
-        }
-      })
+      if (data.length > 0) {
+        userGetPublicInfos(data.map(item => item.messageSenderId)).then(res => {
+          const userData = responseUnwrapper(res)
+          if (userData) {
+            userData.forEach((e) => {
+              userIdMap.value.set(e.id, e)
+            })
+            routerStore.pageHistory.push('delivery-list')
+            imStore.unreadActivityCount = 0
+          }
+        })
+      }
     }
   })
   

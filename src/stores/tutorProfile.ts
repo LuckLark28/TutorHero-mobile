@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import type { Tutor, TutorEducation, TutorStatisticsInfo } from '@/model/user'
 import type { Case } from '@/model/university'
-import { caseGetPageByTutorId, rateGetRatePage, rateGetRateStatisticsByTutorId, tutorGetTutorEducation, tutorGetTutorHighestEducation, tutorGetTutorStatistics } from '@/api'
+import { caseGetPageByTutorId, rateGetRatePage, rateGetRateStatisticsByTutorId, tutorGetTutorHighestEducation, tutorGetTutorStatistics } from '@/api'
 import { responseUnwrapper } from '@/utils/common'
 
 export const useTutorProfileStore = defineStore('tutorProfile', {
@@ -41,15 +41,14 @@ export const useTutorProfileStore = defineStore('tutorProfile', {
         }
       })
     },
-    loadTutorCases() {
-      caseGetPageByTutorId(1, 20, {
+    async loadTutorCases() {
+      const res = await caseGetPageByTutorId(1, 20, {
         tutorId: this.tutor.id
-      }).then(res => {
-        const data = responseUnwrapper(res)
-        if (data) {
-          this.cases = data.list
-        }
       })
+      const data = responseUnwrapper(res)
+      if (data) {
+        this.cases = data.list
+      }
     },
     async loadTutorRates() {
       if ((this.ratePageNum - 1) * this.ratePageSize < this.rateTotalCount) {

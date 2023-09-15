@@ -22,9 +22,6 @@ defineProps({
   }
 })
 
-
-
-
 </script>
 
 <style scoped lang="less">

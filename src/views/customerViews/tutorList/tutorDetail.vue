@@ -82,10 +82,11 @@
           </van-col>
         </van-row>
       </div>
-      <van-tabs v-model:active="active" swipeable sticky :offset-top="46 + getTopSafeArea()">
+      <van-tabs v-model:active="active" swipeable sticky :offset-top="46 + getTopSafeArea()" style="background-color: white; min-height: calc(100vh - 291.7px - env(safe-area-inset-top));">
         <van-tab title="案例">
           <div id="case-container">
             <caseCard :order-case="item" v-for="(item, index) in cases" class="case-card" :key="index" @click="handleOpenCase(item)" />
+            <van-empty v-if="cases.length === 0" description="暂时没有案例"></van-empty>
           </div>
         </van-tab>
         <van-tab :title="tutorProfileStore.rateTotalCount > 0 ? `评价(${tutorProfileStore.rateTotalCount})` : '评价'">
@@ -150,6 +151,7 @@
                     </div>
                   </div>
                 </div>
+                <van-divider :style="{ borderColor: '#909399' }"></van-divider>
               </div>
               <div style="height: 50px;"></div>
             </van-list>
@@ -206,9 +208,9 @@ import chatroom from '@/views/sharedViews/chatroom/chatroom.vue';
 import { getAssetsFile } from '@/utils/file';
 import { RateTypeEnum } from '@/constants/order';
 import { tsToStr } from '@/utils/timeUtils';
+import { nextTick } from 'vue';
 
 const tutorProfileStore = useTutorProfileStore()
-tutorProfileStore.loadTutorCases()
 const { tutor, statistics, highestEducation, cases, rates, isCollected } = storeToRefs(tutorProfileStore)
 
 const routerStore = useRouterStore()
@@ -275,24 +277,29 @@ const tutorInfoRef = ref()
 // 案例库
 let leftColumnHeight = 5
 let rightColumnHeight = 5
-setTimeout(() => {
-  const caseContainer = document.getElementById('case-container')
-  if (caseContainer) {
-    for (let index = 0; index < caseContainer.children.length; index++) {
-      const element = caseContainer.children[index] as HTMLElement;
-      element.style.position = 'absolute'
-      if (leftColumnHeight <= rightColumnHeight) {
-        element.style.left = '0'
-        element.style.top = leftColumnHeight + 'px'
-        leftColumnHeight += element.clientHeight + 5
-      } else {
-        element.style.left = '50vw'
-        element.style.top = rightColumnHeight + 'px'
-        rightColumnHeight += element.clientHeight + 5
+tutorProfileStore.loadTutorCases().then(() => {
+  nextTick(() => {
+    const caseContainer = document.getElementById('case-container')
+    if (caseContainer) {
+      for (let index = 0; index < caseContainer.children.length; index++) {
+        const element = caseContainer.children[index] as HTMLElement;
+        element.style.position = 'absolute'
+        console.log(element.clientHeight);
+
+        if (leftColumnHeight <= rightColumnHeight) {
+          element.style.left = '0'
+          element.style.top = leftColumnHeight + 'px'
+          leftColumnHeight += element.clientHeight + 5
+          
+        } else {
+          element.style.left = '50vw'
+          element.style.top = rightColumnHeight + 'px'
+          rightColumnHeight += element.clientHeight + 5
+        }
       }
     }
-  }
-}, 100)
+  })
+})
 
 const casePopUpVisible = ref(false)
 const selectedCase = ref<Case>()
@@ -363,8 +370,8 @@ onMounted(() => {
 
 .single-rate {
   background-color: white;
-  padding: 20px;
-  margin: 10px;
+  padding: 10px 20px;
+  margin: 0 10px;
   border-radius: 10px;
   h3 {
     margin: 0 0 5px 0;
@@ -380,16 +387,9 @@ onMounted(() => {
 }
 
 #case-container {
-  // display: flex;
-  // flex-direction: row;
-  // flex-wrap: wrap;
   /* 需要指定高度 */
-  padding-top: 15px;
-  height: 800px;
+  min-height: calc(100vh - 291.7px - env(safe-area-inset-top));
   position: relative;
-  // background-color: lightgray;
-  // justify-content: center;
-  // align-items: flex-start;
   .case-card {
     position: absolute;
   }
