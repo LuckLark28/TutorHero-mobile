@@ -218,7 +218,6 @@ const handleLogin = () => {
   background-image: url('/src/assets/static/topper-bg.jpg');
   width: 100vw;
   height: 200px;
-  
 }
 
 .intro {
@@ -249,7 +248,7 @@ const handleLogin = () => {
 .roll-panel {
   height: calc(100vh - 200px - 100px - 80px - 40px - 50px);
   overflow: hidden;
-  margin:20px;
+  margin: 20px;
 }
 
 </style>

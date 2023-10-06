@@ -18,7 +18,7 @@
       <publishDemand v-if="routerStore.lastPage === 'publishDemand'" />
     </transition>
     
-    <van-tabbar v-model="tabPage" fixed>
+    <van-tabbar v-model="tabPage" fixed placeholder>
       <van-tabbar-item name="home" icon="home-o">首页</van-tabbar-item>
       <!-- <van-tabbar-item name="demand-list" icon="friends-o">Tutor</van-tabbar-item> -->
       <!-- <van-tabbar-item icon="add">发布需求</van-tabbar-item> -->

@@ -38,10 +38,10 @@
         <span style="font-size: 20px;">{{ walletStore.couponList.length }}</span><span> 张</span>
         <p>优惠券</p>
       </div>
-      <div @click="promotionVisible = true">
+      <!-- <div @click="promotionVisible = true">
         ¥<span style="font-size: 20px;">{{ walletStore.promoteAmountStr.split('.')[0] }}</span>.<span>{{ walletStore.promoteAmountStr.split('.')[1] }}</span>
         <p>推广收益</p>
-      </div>
+      </div> -->
     </div>
     <div class="order-section">
       <div style="display: flex; justify-content: space-between;">

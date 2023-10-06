@@ -27,7 +27,7 @@
     </p>
     <p>
       2. 推广人身份持续状态，被锁粉用户的任意消费订单，推广人均可获得
-      <van-tag plain type="danger" size="large">订单成交额的 5% 的返佣</van-tag> 。
+      <van-tag plain type="danger" size="large">订单成交额的 10% 的返佣</van-tag> 。
     </p>
     <van-divider>什么是“锁粉”机制？</van-divider>
     <p>
