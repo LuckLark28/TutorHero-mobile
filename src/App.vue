@@ -3,30 +3,35 @@
     <van-image width="100vw" :src="getAssetsFile('static/startup-image/2048x2732.jpg')" />
   </div> -->
   <div>
-    <div style="max-height: calc(100vh - 50px - env(safe-area-inset-bottom)); overflow: scroll; ">
-      <home :hidden="tabPage !== 'home'" />
-      <!-- <tutorList :hidden="tabPage !== 'tutor'" /> -->
-      <chatroom :hidden="tabPage !== 'conversationList'" v-if="loginStore.userInfo.id !== ''" />
-      <profile :hidden="tabPage !== 'profile'" v-if="loginStore.userInfo.id !== ''" />
+    <div v-if="!staticView">
+      <div style="max-height: calc(100vh - 50px - env(safe-area-inset-bottom)); overflow: scroll; ">
+        <home :hidden="tabPage !== 'home'" />
+        <!-- <tutorList :hidden="tabPage !== 'tutor'" /> -->
+        <chatroom :hidden="tabPage !== 'conversationList'" v-if="loginStore.userInfo.id !== ''" />
+        <profile :hidden="tabPage !== 'profile'" v-if="loginStore.userInfo.id !== ''" />
+      </div>
+  
+      <transition name="right-to-left">
+        <login v-if="loginStore.loginPageVisible" />
+      </transition>
+  
+      <transition name="right-to-left">
+        <publishDemand v-if="routerStore.lastPage === 'publishDemand'" />
+      </transition>
+      
+      <van-tabbar v-model="tabPage" fixed placeholder>
+        <van-tabbar-item name="home" icon="home-o">首页</van-tabbar-item>
+        <!-- <van-tabbar-item name="demand-list" icon="friends-o">Tutor</van-tabbar-item> -->
+        <!-- <van-tabbar-item icon="add">发布需求</van-tabbar-item> -->
+        <van-tabbar-item name="conversationList" icon="chat-o" :badge="imStore.unreadMessageCount" :badge-props="{showZero: false}">消息</van-tabbar-item>
+        <van-tabbar-item name="profile" icon="manager-o" :badge="demandManageStore.totalDemandCount" :badge-props="{showZero: false}">
+          我的
+        </van-tabbar-item>
+      </van-tabbar>
     </div>
-
-    <transition name="right-to-left">
-      <login v-if="loginStore.loginPageVisible" />
-    </transition>
-
-    <transition name="right-to-left">
-      <publishDemand v-if="routerStore.lastPage === 'publishDemand'" />
-    </transition>
-    
-    <van-tabbar v-model="tabPage" fixed placeholder>
-      <van-tabbar-item name="home" icon="home-o">首页</van-tabbar-item>
-      <!-- <van-tabbar-item name="demand-list" icon="friends-o">Tutor</van-tabbar-item> -->
-      <!-- <van-tabbar-item icon="add">发布需求</van-tabbar-item> -->
-      <van-tabbar-item name="conversationList" icon="chat-o" :badge="imStore.unreadMessageCount" :badge-props="{showZero: false}">消息</van-tabbar-item>
-      <van-tabbar-item name="profile" icon="manager-o" :badge="demandManageStore.totalDemandCount" :badge-props="{showZero: false}">
-        我的
-      </van-tabbar-item>
-    </van-tabbar>
+    <div v-else>
+      <imageView :image="staticView" />
+    </div>
   </div>
 </template>
 
@@ -52,6 +57,7 @@ import { responseUnwrapper } from './utils/common';
 import type { UserBaseInfo } from './model';
 import { useDemandManageStore } from './stores/demandStore';
 import { useGlobalStaticStore } from './stores/globalStaticConfig';
+import imageView from '@/views/staticViews/imageView.vue';
 
 const loginStore = useLoginStore()
 const routerStore = useRouterStore()
@@ -79,6 +85,20 @@ if (import.meta.env.VITE_APP_BASE_NAME === 'dev') {
   }, false);
   document.body.appendChild(dom);
 }
+
+const staticView = ref()
+// if (location.href.includes('/staticViews')) {
+const hrefSplit = location.href.split('?')
+if (hrefSplit.length > 0 && hrefSplit[hrefSplit.length - 1]) {
+  const params = hrefSplit[hrefSplit.length - 1].split('&')
+  params.forEach((e) => {
+    const keyValue = e.split('=')
+    if (keyValue[0] === 'imageView') {
+      staticView.value = keyValue[1]
+    }
+  })
+}
+// }
 
 const showStartUp = ref(true)
 window.onload = () => {

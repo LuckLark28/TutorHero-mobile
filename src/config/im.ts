@@ -1,6 +1,5 @@
 import type { ChatMessage, CustomOffer, UserBaseInfo } from '@/model'
 import { responseUnwrapper, stringEllipsis } from '@/utils/common'
-import { getAssetsFile } from '@/utils/file'
 import { registerMessageType } from '@rongcloud/imlib-next'
 
 import * as RongIMLib from '@rongcloud/imlib-next'
